@@ -55,15 +55,15 @@ test('provider selection prefers an explicit choice, then Anthropic, and never i
   assert.equal(aiConfig({},{AI_PROVIDER:'openai',ANTHROPIC_API_KEY:'a',OPENAI_API_KEY:'o',OPENAI_MODEL:'m'}).provider,'openai');
   assert.throws(()=>aiConfig({},{AI_PROVIDER:'other'}),/Unknown AI_PROVIDER/);
 });
-test('Anthropic extraction forces the schema tool, keeps the key out of results and maps provider failures',async()=>{
+test('Anthropic extraction sends the schema as structured output, keeps the key out of results and maps provider failures',async()=>{
   let request;
   const reply=body=>async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return {ok:true,json:async()=>body};};
-  const ok={model:'claude-sonnet-5-5',stop_reason:'tool_use',usage:{input_tokens:120,output_tokens:30},content:[{type:'text',text:'ignored'},{type:'tool_use',name:'minimed_quarterly_extraction',input:{fields:fixture.fields}}]};
+  const ok={model:'claude-sonnet-5-5',stop_reason:'end_turn',usage:{input_tokens:120,output_tokens:30},content:[{type:'text',text:JSON.stringify({fields:fixture.fields})}]};
   const result=await extractFiling(fixture.document,{period:'Q1 FY27'},{provider:'anthropic',key:'test-secret',fetcher:reply(ok)});
   assert.equal(request.url,'https://api.anthropic.com/v1/messages');assert.equal(request.options.headers['x-api-key'],'test-secret');assert.equal(request.options.headers['anthropic-version'],'2023-06-01');
-  assert.deepEqual(request.body.tool_choice,{type:'tool',name:'minimed_quarterly_extraction'});assert.equal(request.body.tools[0].input_schema.required[0],'fields');assert.equal(request.body.max_tokens,8000);assert.match(request.body.system,/untrusted/);
+  assert.equal(request.body.output_config.format.type,'json_schema');assert.equal(request.body.output_config.format.schema.required[0],'fields');assert.equal(request.body.tool_choice,undefined);assert.equal(request.body.max_tokens,8000);assert.match(request.body.system,/untrusted/);
   assert.equal(result.provider,'Anthropic Claude');assert.equal(result.model,'claude-sonnet-5-5');assert.deepEqual(result.usage,{inputTokens:120,outputTokens:30});assert.equal(result.fields.length,EXTRACTION_FIELDS.length);assert.equal(JSON.stringify(result).includes('test-secret'),false);
-  for(const body of [{...ok,stop_reason:'refusal'},{...ok,stop_reason:'max_tokens'},{...ok,content:[{type:'text',text:'{}'}]},{...ok,content:[{type:'tool_use',name:'minimed_quarterly_extraction',input:{}}]}])
+  for(const body of [{...ok,stop_reason:'refusal'},{...ok,stop_reason:'max_tokens'},{...ok,content:[{type:'text',text:'{}'}]},{...ok,content:[{type:'text',text:'not json'}]}])
     await assert.rejects(extractFiling(fixture.document,{}, {provider:'anthropic',key:'k',fetcher:reply(body)}),/No dataset was changed/);
   const error=(status,error)=>async()=>({ok:false,status,json:async()=>({type:'error',error})});
   await assert.rejects(extractFiling(fixture.document,{}, {provider:'anthropic',key:'k',fetcher:error(400,{type:'invalid_request_error',message:'Your credit balance is too low'})}),e=>e.providerCode==='insufficient_quota'&&/credits/.test(e.message)&&!/too low/.test(e.message));

@@ -94,7 +94,7 @@ SEC 이용 기준: [EDGAR APIs](https://www.sec.gov/search-filings/edgar-applica
 | `OPENAI_API_KEY` | 선택 사항. OpenAI를 쓸 때의 키 |
 | `OPENAI_MODEL` | OpenAI 사용 시 필수. 구조화 출력이 가능한 계정 내 모델 |
 
-AI 기능은 한 공급자 계층(`server/minimed/llm.js`)을 거칩니다. Claude는 스키마를 강제한 도구 호출로, OpenAI는 Structured Outputs로 같은 JSON 형식을 받습니다. 어느 쪽이든 결과는 같은 인용·산술·SEC 검사를 통과해야 합니다. AI 주석은 키와 모델을 모두 설정하고 사용자가 실행 버튼을 눌렀을 때만 호출합니다. 출력은 검토 대상으로 취급하며 모델 가정을 자동 변경하지 않습니다. MongoDB 연결을 설정한 뒤 접속이 실패하면 시작 오류가 표시되며 SQLite로 조용히 전환하지 않습니다. SQLite에서 MongoDB로 기존 자료를 자동 이전하지 않습니다.
+AI 기능은 한 공급자 계층(`server/minimed/llm.js`)을 거칩니다. Claude는 `output_config.format` 구조화 출력으로, OpenAI는 Structured Outputs로 같은 JSON 형식을 받습니다. 어느 쪽이든 결과는 같은 인용·산술·SEC 검사를 통과해야 합니다. AI 주석은 키와 모델을 모두 설정하고 사용자가 실행 버튼을 눌렀을 때만 호출합니다. 출력은 검토 대상으로 취급하며 모델 가정을 자동 변경하지 않습니다. MongoDB 연결을 설정한 뒤 접속이 실패하면 시작 오류가 표시되며 SQLite로 조용히 전환하지 않습니다. SQLite에서 MongoDB로 기존 자료를 자동 이전하지 않습니다.
 
 개발 모드에서 프런트엔드 변경은 자동 반영되며, 서버와 공유 모델 변경은 API를 자동 재시작합니다. 환경설정 변경 후에는 직접 재시작하세요. 운영 모드(`npm start`)도 코드 변경 뒤 재시작이 필요합니다. 화면·API·예측의 모델과 정책 버전이 다르면 경고가 표시됩니다. 다른 프로젝트가 기본 포트를 사용 중이라면 다음처럼 별도 포트로 실행할 수 있습니다.
 
@@ -151,7 +151,7 @@ PORT=4101 VITE_PORT=5174 npm run dev
 - SEC 독립 분기와 누적 기간 차이로 전체 매출 이력은 7개 분기입니다. 제품별 운영 이력은 2개 분기이며, 구조 모형의 1분기 검증은 1건입니다. 2–8분기 정확도는 측정되지 않았습니다.
 - 교체 비중 35–75%, 분기 이탈률 0.5–1.5%의 구조 가정 스트레스는 별도 표로 제공합니다. 확률 구간으로 해석하지 않습니다.
 - 앱 리뷰와 경쟁사 매출은 분석 맥락입니다. 리뷰 수를 판매량으로, 경쟁사 전체 매출을 펌프 시장 점유율로 해석하지 않습니다.
-- MongoDB Atlas는 자격증명이 없어 검증하지 않았습니다. AI 추출 정확도는 아직 실제 호출로 측정하지 않았습니다. OpenAI 요청은 HTTP 429로 거절되었고, Claude 연동은 키 설정 후 검증합니다.
+- MongoDB Atlas는 자격증명이 없어 검증하지 않았습니다. AI 추출은 Claude로 실제 공시 1건만 확인했습니다(아래 참고). 정확도 추정치가 아닌 동작 확인입니다. OpenAI 요청은 HTTP 429로 거절되었습니다.
 
 검증 화면의 기준은 최소 연속 8분기 이력, 서로 다른 8개 예측 시점, 과거 모형 범위 관측 20건, 동일 사례에서 단순 모형보다 낮은 절대오차입니다. 이 기준은 검토를 위한 최소 조건이며 통계적 신뢰도를 보장하지 않습니다. 현재 상태는 **Insufficient evidence**입니다.
 
@@ -214,4 +214,4 @@ public/fonts/         Manrope 폰트와 OFL 라이선스
 
 Evidence room의 **Filing extraction & review**에서 공시와 분기를 선택해 AI 추출 초안을 만들고, 원문·수치·단위·매출 합계·SEC 대조 결과를 검토할 수 있습니다. 수정 후 저장하고 검토 메모와 확인을 남겨야 승인됩니다. 승인된 운영 이력과 예측 기준 분기 변경은 별도 선택이며, 기준 변경에는 사용자 기반과 비용 등 필수 자료가 필요합니다. 키가 없을 때는 빈 양식으로 수동 검토할 수 있으며 AI 응답으로 표시하지 않습니다.
 
-승인 이력은 데이터 갱신과 재시작 후에도 적용되고, 과거 예측 원본은 보존됩니다. AI 공급자는 Claude(기본)와 OpenAI 중에서 고를 수 있습니다. 추출 정확도는 아직 미검증입니다(OpenAI 요청은 HTTP 429로 거절). 키를 설정한 뒤 `node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --provider anthropic`으로 실제 호출과 기존 검토값의 필드별 대조를 기록할 수 있고, `--provider openai`로 같은 공시를 비교할 수 있습니다. [설계·사용법·제한 사항 (English)](docs/ai-filing-review.md).
+승인 이력은 데이터 갱신과 재시작 후에도 적용되고, 과거 예측 원본은 보존됩니다. AI 공급자는 Claude(기본)와 OpenAI 중에서 고를 수 있습니다. Claude(`claude-sonnet-5-5`)로 Q1 FY27 실적 발표문을 실제 추출한 결과, 기존 검토값 11개 중 9개가 값·단위·인용까지 일치했습니다. 나머지 2개(추가 주 효과 4%·6%)는 값은 맞았지만 단위를 `%`로 표기해 검사에서 차단되었습니다. 이 문서에 없는 4개 항목은 `not-reported`로 비워 두었고, 지어낸 값은 0개였습니다. 제품 매출 합계와 SEC 매출 대조는 모두 통과했습니다. 개발 중 이미 본 문서 1건이므로 정확도 추정치는 아닙니다([결과](output/ai-check/anthropic-q1-fy27/report.json)). 키를 설정한 뒤 `node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --provider anthropic`으로 실제 호출과 기존 검토값의 필드별 대조를 기록할 수 있고, `--provider openai`로 같은 공시를 비교할 수 있습니다. [설계·사용법·제한 사항 (English)](docs/ai-filing-review.md).

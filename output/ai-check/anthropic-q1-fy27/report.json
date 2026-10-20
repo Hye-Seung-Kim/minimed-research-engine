@@ -1,0 +1,299 @@
+{
+  "checkedAt": "2026-10-20T22:12:58.217Z",
+  "classification": "live-provider-extraction-check-not-forecast-accuracy",
+  "source": {
+    "url": "https://www.sec.gov/Archives/edgar/data/2062583/000162828026059699/exhibit991-fy27q1earningsr.htm",
+    "hash": "a6f5ef3728b9cd83c4d6383da0ceee5cf325fb472eb9ba42d668932cb4fa07c4"
+  },
+  "target": {
+    "sourceId": "q1",
+    "period": "Q1 FY27",
+    "end": "2026-07-31"
+  },
+  "generation": {
+    "fields": [
+      {
+        "key": "revenue",
+        "status": "found",
+        "value": 843,
+        "unit": "USD million",
+        "blockId": "b1",
+        "quote": "Worldwide net sales of $843 million grew 16.6% as reported"
+      },
+      {
+        "key": "pumpRevenue",
+        "status": "found",
+        "value": 144,
+        "unit": "USD million",
+        "blockId": "b33",
+        "quote": "Pumps $ 144 $ 119 21.5 %"
+      },
+      {
+        "key": "consumablesRevenue",
+        "status": "found",
+        "value": 261,
+        "unit": "USD million",
+        "blockId": "b34",
+        "quote": "Consumables 261 229 13.8 %"
+      },
+      {
+        "key": "cgmRevenue",
+        "status": "found",
+        "value": 431,
+        "unit": "USD million",
+        "blockId": "b35",
+        "quote": "CGM 431 360 19.9 %"
+      },
+      {
+        "key": "otherRevenue",
+        "status": "found",
+        "value": 7,
+        "unit": "USD million",
+        "blockId": "b36",
+        "quote": "Other(2) 7 15 (57.1) %"
+      },
+      {
+        "key": "nps",
+        "status": "found",
+        "value": 34000,
+        "unit": "pumps",
+        "blockId": "b1",
+        "quote": "Worldwide NPS of ~34,000, an increase of 7.7% year over year"
+      },
+      {
+        "key": "attachment",
+        "status": "found",
+        "value": 69,
+        "unit": "%",
+        "blockId": "b1",
+        "quote": "Worldwide CGM Attachment Rate of 69%"
+      },
+      {
+        "key": "installedBase",
+        "status": "not-reported",
+        "value": null,
+        "unit": "users",
+        "blockId": "",
+        "quote": ""
+      },
+      {
+        "key": "adjustedGrossProfit",
+        "status": "not-reported",
+        "value": null,
+        "unit": "USD million",
+        "blockId": "",
+        "quote": ""
+      },
+      {
+        "key": "adjustedEbitda",
+        "status": "not-reported",
+        "value": null,
+        "unit": "USD million",
+        "blockId": "",
+        "quote": ""
+      },
+      {
+        "key": "transitionCosts",
+        "status": "not-reported",
+        "value": null,
+        "unit": "USD million",
+        "blockId": "",
+        "quote": ""
+      },
+      {
+        "key": "extraWeekLow",
+        "status": "found",
+        "value": 4,
+        "unit": "%",
+        "blockId": "b1",
+        "quote": "included an approximate 4-6% benefit from extra week"
+      },
+      {
+        "key": "extraWeekHigh",
+        "status": "found",
+        "value": 6,
+        "unit": "%",
+        "blockId": "b1",
+        "quote": "included an approximate 4-6% benefit from extra week"
+      },
+      {
+        "key": "priorOrganicRevenue",
+        "status": "found",
+        "value": 716,
+        "unit": "USD million",
+        "blockId": "b44",
+        "quote": "Total $ 843 $ 723 16.6 % $ 14 $ 7 $ 829 $ 716 15.8 %"
+      },
+      {
+        "key": "organicGrowth",
+        "status": "found",
+        "value": 15.8,
+        "unit": "%",
+        "blockId": "b1",
+        "quote": "grew 16.6% as reported and 15.8% organic"
+      }
+    ],
+    "provider": "Anthropic Claude",
+    "model": "claude-sonnet-5-5",
+    "version": "filing-extraction-1",
+    "usage": {
+      "inputTokens": 7500,
+      "outputTokens": 1685
+    }
+  },
+  "validation": {
+    "errors": [
+      {
+        "key": "extraWeekLow",
+        "message": "Unit must be percentage points."
+      },
+      {
+        "key": "extraWeekHigh",
+        "message": "Unit must be percentage points."
+      }
+    ],
+    "warnings": [
+      {
+        "key": "installedBase",
+        "message": "Reported pump users: not-reported."
+      },
+      {
+        "key": "adjustedGrossProfit",
+        "message": "Adjusted gross profit: not-reported."
+      },
+      {
+        "key": "adjustedEbitda",
+        "message": "Adjusted EBITDA: not-reported."
+      },
+      {
+        "key": "transitionCosts",
+        "message": "Services provided by Medtronic: not-reported."
+      },
+      {
+        "key": "review",
+        "message": "Citation and arithmetic checks cannot establish the correct period, geography, GAAP/adjusted basis or column. Review the full source before approval."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Product revenue reconciliation",
+        "status": "pass",
+        "detail": "Products minus total: 0.00 USD million (rounding tolerance 2m)."
+      },
+      {
+        "name": "SEC revenue cross-check",
+        "status": "pass",
+        "detail": "SEC 843 vs extracted 843 USD million."
+      }
+    ],
+    "canApprove": false,
+    "values": {
+      "revenue": 843,
+      "pumpRevenue": 144,
+      "consumablesRevenue": 261,
+      "cgmRevenue": 431,
+      "otherRevenue": 7,
+      "nps": 34000,
+      "attachment": 69,
+      "extraWeekLow": 4,
+      "extraWeekHigh": 6,
+      "priorOrganicRevenue": 716,
+      "organicGrowth": 15.8
+    }
+  },
+  "goldComparison": {
+    "reference": "Existing reviewed source-specific metrics; includes previously seen development examples, not an independent test set.",
+    "count": 11,
+    "correct": 9,
+    "checks": [
+      {
+        "key": "revenue",
+        "expected": 843,
+        "unit": "USD million",
+        "actual": 843,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "pumpRevenue",
+        "expected": 144,
+        "unit": "USD million",
+        "actual": 144,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "consumablesRevenue",
+        "expected": 261,
+        "unit": "USD million",
+        "actual": 261,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "cgmRevenue",
+        "expected": 431,
+        "unit": "USD million",
+        "actual": 431,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "otherRevenue",
+        "expected": 7,
+        "unit": "USD million",
+        "actual": 7,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "nps",
+        "expected": 34000,
+        "unit": "pumps",
+        "actual": 34000,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "attachment",
+        "expected": 69,
+        "unit": "%",
+        "actual": 69,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "organicGrowth",
+        "expected": 15.8,
+        "unit": "%",
+        "actual": 15.8,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "priorOrganicRevenue",
+        "expected": 716,
+        "unit": "USD million",
+        "actual": 716,
+        "status": "found",
+        "correct": true
+      },
+      {
+        "key": "extraWeekLow",
+        "expected": 4,
+        "unit": "percentage points",
+        "actual": 4,
+        "status": "found",
+        "correct": false
+      },
+      {
+        "key": "extraWeekHigh",
+        "expected": 6,
+        "unit": "percentage points",
+        "actual": 6,
+        "status": "found",
+        "correct": false
+      }
+    ]
+  }
+}

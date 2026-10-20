@@ -41,11 +41,11 @@ function request(config, { instructions, input, schema, name, maxTokens }) {
     return {
       url: "https://api.anthropic.com/v1/messages",
       headers: { "x-api-key": config.key, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      // A forced tool call carries the JSON schema; the caller still validates every field.
+      // Structured outputs constrain the reply to the schema; the caller still validates every field.
+      // Forced tool_choice is not accepted by current models, so it is not used.
       body: { model: config.model, max_tokens: maxTokens, system: instructions,
         messages: [{ role: "user", content: input }],
-        tools: [{ name, description: "Return the structured result.", input_schema: schema }],
-        tool_choice: { type: "tool", name } },
+        output_config: { format: { type: "json_schema", schema } } },
     };
   return {
     url: "https://api.openai.com/v1/responses",
@@ -55,13 +55,15 @@ function request(config, { instructions, input, schema, name, maxTokens }) {
   };
 }
 
-function parse(provider, body, name) {
+function parse(provider, body) {
   if (provider === "anthropic") {
     if (body.stop_reason === "refusal") throw fail("AI declined the request.");
     if (body.stop_reason === "max_tokens") throw fail("AI output was incomplete.");
-    const call = body.content?.find((c) => c.type === "tool_use" && c.name === name);
-    if (!call || typeof call.input !== "object" || call.input === null) throw fail("AI returned unreadable structured output.");
-    return { data: call.input, model: body.model, usage: body.usage ? { inputTokens: body.usage.input_tokens, outputTokens: body.usage.output_tokens } : null };
+    let data;
+    try { data = JSON.parse((body.content || []).filter((c) => c.type === "text").map((c) => c.text).join("")); }
+    catch { throw fail("AI returned unreadable structured output."); }
+    if (typeof data !== "object" || data === null) throw fail("AI returned unreadable structured output.");
+    return { data, model: body.model, usage: body.usage ? { inputTokens: body.usage.input_tokens, outputTokens: body.usage.output_tokens } : null };
   }
   if (body.status !== "completed") throw fail("AI output was incomplete.");
   const content = body.output?.flatMap((o) => o.content || []) || [];
@@ -84,6 +86,6 @@ export async function structuredCompletion(config, call, { fetcher = fetch, time
     throw fail(REASONS[code] || `AI provider returned HTTP ${response.status}.`, 502,
       { providerStatus: response.status, providerCode: CODES.includes(code) ? code : null });
   }
-  const result = parse(config.provider, await response.json(), call.name);
+  const result = parse(config.provider, await response.json());
   return { ...result, provider: config.label, model: result.model || config.model };
 }

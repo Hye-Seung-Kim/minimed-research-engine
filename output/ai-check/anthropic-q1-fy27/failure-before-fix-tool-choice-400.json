@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-10-20T22:12:11.904Z",
+  "status": "provider-check-failed",
+  "provider": {
+    "name": "Anthropic Claude",
+    "model": "claude-sonnet-5-5"
+  },
+  "error": "AI provider returned HTTP 400. No dataset was changed.",
+  "providerStatus": 400,
+  "providerCode": null,
+  "datasetChanged": false
+}

@@ -38,7 +38,7 @@ If forecast recalculation fails after approval, approval remains saved and the r
 
 ## Configuration and actual-call verification
 
-Set `ANTHROPIC_API_KEY` (model defaults to `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL`) or `OPENAI_API_KEY` and `OPENAI_MODEL` in the project's ignored `.env`, then restart the local server. `AI_PROVIDER=anthropic|openai` selects explicitly; otherwise the first provider with a key is used, Anthropic first. Both go through `server/minimed/llm.js`: Claude receives the JSON schema as a forced tool call, OpenAI as a strict Structured Outputs format. Claude's document-citation feature is not used because it cannot be combined with a schema-forced response; the deterministic quote-in-block check applies to both providers instead. Do not put a key in chat, source control or a client-side `VITE_` variable.
+Set `ANTHROPIC_API_KEY` (model defaults to `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL`) or `OPENAI_API_KEY` and `OPENAI_MODEL` in the project's ignored `.env`, then restart the local server. `AI_PROVIDER=anthropic|openai` selects explicitly; otherwise the first provider with a key is used, Anthropic first. Both go through `server/minimed/llm.js`: Claude receives the JSON schema through `output_config.format` (structured outputs), OpenAI as a strict Structured Outputs format. Claude's document-citation feature is not used because it cannot be combined with a schema-constrained response; the deterministic quote-in-block check applies to both providers instead. Do not put a key in chat, source control or a client-side `VITE_` variable.
 
 To make a real provider call and compare against the existing reviewed source-specific Q1 metrics:
 
@@ -49,7 +49,18 @@ node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q1 --per
 
 This writes a provider result, citation validation and per-field comparison under `output/ai-check/`. It never approves data. The reference consists of previously reviewed development examples, not an independent holdout. Report correct/missing/incorrect fields separately; a successful HTTP call or schema match is not extraction accuracy. API usage is recorded in tokens where the provider returns it; no unsupported monetary cost estimate is displayed. There is no automatic retry or background AI loop.
 
-**Current verification status (20 October 2026):** The user configured the API key. Authentication/model listing succeeded and `gpt-5.4-mini-2026-03-17` was configured. Two real Q1 extraction attempts returned HTTP 429; no recognized provider quota subtype was returned to this client. There is no successful AI output to score, and no extraction accuracy or latency claim is made. Check API project usage/rate limits and billing, then rerun the check. Tests use labelled test doubles and official-disclosure excerpts. A separate manual browser test using actual Q1 disclosures completed source editing, product/SEC reconciliation and approval into an isolated test database. No test approval was applied to the user dataset.
+**Live Claude check (20 October 2026, `claude-sonnet-5-5`, [report](../output/ai-check/anthropic-q1-fy27/report.json)):** one real extraction of the Q1 FY27 earnings release (Exhibit 99.1; 7,500 input and 1,685 output tokens). The first attempt failed with HTTP 400 because the model does not accept a forced `tool_choice`; the provider layer now uses structured outputs and the failure record is kept beside the report.
+
+| Outcome over 15 metrics | Count |
+|---|---:|
+| Value, unit and quote correct against the reviewed reference | 9 of 11 reference metrics |
+| Correct value (4 and 6) but unit returned as `%` instead of `percentage points` (extra-week bounds) | 2 — blocked by the unit check |
+| Returned `not-reported`; confirmed absent from this document (installed base, adjusted gross profit, adjusted EBITDA, Medtronic services; they are in the 10-Q) | 4 |
+| Fabricated or wrong values | 0 |
+
+Product revenues reconciled to total (difference 0.00) and revenue matched the SEC fact. Because of the two unit errors the draft could not be approved without correction, which is the intended behavior. This is one document whose reference values were seen during development, so it is a smoke test, not an accuracy estimate.
+
+**OpenAI status:** authentication succeeded with `gpt-5.4-mini-2026-03-17`, but two real Q1 extraction attempts returned HTTP 429 with no recognized quota subtype. No OpenAI extraction accuracy is claimed. Tests use labelled test doubles and official-disclosure excerpts. A separate manual browser test using actual Q1 disclosures completed source editing, product/SEC reconciliation and approval into an isolated test database. No test approval was applied to the user dataset.
 
 ## API
 
@@ -63,4 +74,4 @@ This writes a provider result, citation validation and per-field comparison unde
 
 The existing optional evidence-annotation endpoint remains available. It does not feed forecasts. Challenger-model proposals, guidance narrative generation and automatic event interpretation remain follow-up work.
 
-Structured output is a formatting constraint, not a guarantee of factual correctness: [Anthropic tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview), [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+Structured output is a formatting constraint, not a guarantee of factual correctness: [Anthropic structured outputs](https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs), [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
