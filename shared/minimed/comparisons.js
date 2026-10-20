@@ -2,6 +2,7 @@ import { quarterlyHistory, quarterDistance } from "./history.js";
 import { companyAdapter } from "./companies.js";
 import { percentileOf } from "./model.js";
 import { explainGap } from "./gap.js";
+import { forecastSignatureData } from "./forecast.js";
 
 export const COMPARISON_BASES = {
   "reported-usd-m": "Reported revenue · USD million",
@@ -46,7 +47,7 @@ export function validateComparison(input, { today = new Date().toISOString().sli
   };
 }
 
-export function compareBenchmark(row, snapshot, forecast, { today = new Date().toISOString().slice(0, 10) } = {}) {
+export function compareBenchmark(row, snapshot, forecast, { today = new Date().toISOString().slice(0, 10), forecastSnapshot = snapshot } = {}) {
   const result = { benchmarkId: row.id, status: "blocked", reasons: [], modelValue: null, delta: null, deltaPercent: null, components: [] };
   const block = (code, message) => ({ ...result, reasons: [{ code, message }] });
   try { validateComparison(row, { today }); } catch (error) { return block("invalid-benchmark", error.message); }
@@ -86,7 +87,8 @@ export function compareBenchmark(row, snapshot, forecast, { today = new Date().t
   const sameSplit = periods.length === 1 || (
     saved &&
     Math.abs(saved.offset - shownActuals.reduce((s, p) => s + p.value, 0)) < 1e-9 &&
-    JSON.stringify((saved.reported || []).map((p) => p.period)) === JSON.stringify(shownActuals.map((p) => p.period))
+    JSON.stringify(saved.reported || []) === JSON.stringify(shownActuals.map((p) => ({ period: p.period, value: p.value }))) &&
+    JSON.stringify(saved.quarters) === JSON.stringify(components.filter((p) => p.type === "forecast").map((p) => quarterIndex(p.period)))
   );
   const joint = Boolean(sameSplit) && Array.isArray(distribution?.grid) && Number.isFinite(distribution.p50);
   const staleDistribution = Boolean(saved) && !sameSplit;
@@ -102,6 +104,17 @@ export function compareBenchmark(row, snapshot, forecast, { today = new Date().t
     percentile = percentileOf(distribution.grid, midpoint);
     judgment = percentile >= 5 && percentile <= 95 ? "inside-range" : "outside-range";
   }
+  // Keep the current actuals in reconciliation, but explain only a compatible
+  // frozen forecast. A reviews/HTML refresh does not change financial inputs.
+  let explanation;
+  if (staleDistribution)
+    explanation = { status: "unavailable", reason: "Reported-quarter composition changed. Recalculate the forecast before decomposing this annual total." };
+  else if (!forecastSnapshot || forecastSnapshot.version !== forecast.dataVersion)
+    explanation = { status: "unavailable", reason: "The forecast's original data snapshot is unavailable. Restore it before decomposing the gap." };
+  else if (JSON.stringify(forecastSignatureData(forecastSnapshot)) !== JSON.stringify(forecastSignatureData(snapshot)))
+    explanation = { status: "unavailable", reason: "Financial inputs changed since this forecast. Recalculate the forecast before decomposing the gap." };
+  else
+    explanation = { ...explainGap(forecastSnapshot, forecast, spec, midpoint, modelValue), dataVersion: forecastSnapshot.version };
   return {
     ...result, status: "comparable", reasons: [], modelValue,
     benchmarkMidpoint: midpoint, delta: modelValue - midpoint,
@@ -122,7 +135,7 @@ export function compareBenchmark(row, snapshot, forecast, { today = new Date().t
       : judgment === "outside-range"
         ? "The benchmark lies outside the model's 90% range. Review the assumptions driving the gap before relying on either view."
         : null,
-    explanation: explainGap(snapshot, forecast, spec, midpoint, modelValue),
+    explanation,
     aggregation: joint
       ? periods.length === 1 ? "Median of simulated quarterly revenue" : "Median of simulated annual totals (reported quarters + simulated quarters on the same paths)"
       : periods.length === 1 ? "Quarterly forecast median" : "Reported actuals + sum of quarterly forecast medians",

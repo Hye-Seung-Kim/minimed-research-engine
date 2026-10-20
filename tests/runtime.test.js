@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
 import { runtimeMismatch, currentValidation } from "../shared/minimed/runtime.js";
+import { INTERVAL_EVALUATION } from "../shared/minimed/interval-policy.js";
 
 test("runtime guards identify mixed model or policy versions and stale validation", () => {
   const versions = { modelVersion: "1.3.0", policyVersion: "reference-1.2" };
@@ -11,10 +12,11 @@ test("runtime guards identify mixed model or policy versions and stale validatio
   assert.match(runtimeMismatch(versions, { ...versions, modelVersion: "1.1.0" }, forecast), /Restart/);
   assert.match(runtimeMismatch(versions, { modelVersion: "1.3.0" }, forecast), /unknown policy/);
   assert.match(runtimeMismatch(versions, versions, { ...forecast, policy: { version: "old" } }), /saved forecast/);
-  const report = { ...versions, dataVersion: "data-a" };
+  const report = { ...versions, dataVersion: "data-a", backtest: { intervalEvaluation: INTERVAL_EVALUATION } };
   assert.equal(currentValidation(report, { version: "data-a" }, versions), true);
   assert.equal(currentValidation({ ...report, policyVersion: "old" }, { version: "data-a" }, versions), false);
   assert.equal(currentValidation(report, { version: "data-b" }, versions), false);
+  assert.equal(currentValidation({ ...report, backtest: {} }, { version: "data-a" }, versions), false);
 });
 
 test("a worker rejects stale server versions before evaluating any data", async () => {

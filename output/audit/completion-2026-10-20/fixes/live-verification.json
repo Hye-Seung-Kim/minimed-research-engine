@@ -1,0 +1,65 @@
+{
+  "forecastRecordsByteIdentical": true,
+  "forecastId": "7402c0a2bba2aa590cae60fa5138f7a3af38455ec420e0e3970fa8acdfca821b",
+  "createdAt": "2026-10-20T01:48:47.780Z",
+  "modelVersion": "1.6.0",
+  "guidance": {
+    "status": "explained",
+    "originalData": "d7a8a920610cd029",
+    "currentData": "88b57db1c8bf2010",
+    "modelMedian": 3394.61436834423
+  },
+  "historical": {
+    "cases": 1,
+    "coverage": 0,
+    "mae": 49.79968137603157
+  },
+  "prospective": [
+    {
+      "horizon": 1,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 2,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 3,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 4,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 5,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 6,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 7,
+      "cases": 0,
+      "coverage": null
+    },
+    {
+      "horizon": 8,
+      "cases": 0,
+      "coverage": null
+    }
+  ],
+  "definition": {
+    "version": "interval-evaluation-1",
+    "historical": "Historical 90% range inclusion counts all cases with finite bounds, including parameter-only ranges, whether they hit or miss. It is an exploratory diagnostic, not validation of the current revenue-shock calibration.",
+    "prospective": "Issued forecast performance uses first-release actuals published after issuance, grouped by model, policy and horizon. Revisions share one actual quarter; no eligible actuals means not measured, not 0%.",
+    "gate": "The interval-case gate counts historical modeled ranges. Passing it alone does not establish calibration or prospective accuracy."
+  }
+}

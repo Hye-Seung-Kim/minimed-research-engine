@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-10-20T21:24:56.750Z",
+  "status": "provider-check-failed",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "error": "AI provider returned HTTP 429. No dataset was changed.",
+  "providerStatus": 429,
+  "providerCode": null,
+  "datasetChanged": false
+}

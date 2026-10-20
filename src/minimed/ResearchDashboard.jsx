@@ -127,7 +127,7 @@ export function AnalysisDashboard({
   const [frequency, setFrequency] = useState("quarterly");
   const rows = data.panel.filter((p) => p.frequency === frequency);
   const b = data.baseline;
-  const q4 = data.panel.find((p) => p.period === "Q4 FY26");
+  const q4 = data.panel.filter((p) => p.frequency === "quarterly" && p.end < b.end).sort((a, b) => b.end.localeCompare(a.end))[0] || b;
   const change = b.revenue - q4.revenue;
   const categories = [
     ["pumpRevenue", "Pump hardware"],
@@ -213,7 +213,7 @@ export function AnalysisDashboard({
           <HistoryChart rows={rows} />
           <p className="mm-fine">
             {frequency === "quarterly"
-              ? "Reviewed product-level history has only two quarters. Quarter-on-quarter differences include seasonality, FX and calendar effects."
+              ? `Reviewed product-level history has ${data.panel.filter((p) => p.frequency === "quarterly").length} quarters. Quarter-on-quarter differences include seasonality, FX and calendar effects.`
               : "Annual totals are shown separately and are never treated as quarterly observations."}
           </p>
           {(data.quarterlyRevenueHistory || data.revenueHistory)?.length >

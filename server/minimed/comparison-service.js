@@ -18,7 +18,10 @@ export function createComparisonService({ store, getSnapshot, getForecast, clock
   return {
     async list() {
       const snapshot = getSnapshot(), forecast = await getForecast(), entries = await rows();
-      return { rows: entries, comparisons: entries.map((row) => compareBenchmark(row, snapshot, forecast, { today: clock().toISOString().slice(0, 10) })), asOf: clock().toISOString(), forecastId: forecast?.id || null, dataVersion: snapshot?.version || null };
+      const forecastSnapshot = forecast?.dataVersion === snapshot?.version
+        ? snapshot
+        : forecast?.dataVersion ? await store.get("snapshots", forecast.dataVersion) : null;
+      return { rows: entries, comparisons: entries.map((row) => compareBenchmark(row, snapshot, forecast, { today: clock().toISOString().slice(0, 10), forecastSnapshot })), asOf: clock().toISOString(), forecastId: forecast?.id || null, dataVersion: snapshot?.version || null };
     },
     async add(input) {
       return serialized(async () => {

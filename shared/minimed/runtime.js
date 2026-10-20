@@ -1,3 +1,4 @@
+import { INTERVAL_EVALUATION } from "./interval-policy.js";
 // Keep a browser, API and saved forecast from silently presenting different policies.
 export function runtimeMismatch(expected, health, forecast) {
   if (!health?.modelVersion) return null;
@@ -10,6 +11,7 @@ export function runtimeMismatch(expected, health, forecast) {
 
 export function currentValidation(report, snapshot, health) {
   return Boolean(report && report.dataVersion === snapshot?.version &&
+    report.backtest?.intervalEvaluation?.version === INTERVAL_EVALUATION.version &&
     report.modelVersion === health?.modelVersion &&
     report.policyVersion === health?.policyVersion);
 }

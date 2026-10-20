@@ -1,3 +1,4 @@
+import { FilingReview } from "./FilingReview.jsx";
 import { BacktestReport } from "./ReliabilityPanel.jsx";
 import { ThesisWorkspace } from "./ThesisWorkspace.jsx";
 import { AnalysisDashboard, ForecastBoard } from "./ResearchDashboard.jsx";
@@ -235,6 +236,7 @@ function Evidence({
   onAI,
   annotations,
   aiBusy,
+  onApproved,
 }) {
   const [query, setQuery] = useState(""),
     [period, setPeriod] = useState("All periods");
@@ -396,6 +398,7 @@ function Evidence({
           ))}
         </details>
       </Panel>
+      <FilingReview data={data} health={health} onApproved={onApproved} />
       <Panel
         title="AI evidence annotations"
         eyebrow="OPTIONAL · HUMAN REVIEW REQUIRED"
@@ -513,7 +516,7 @@ function Timeline({ data, onOpen }) {
           ))}
         </div>
         <p className="mm-description">
-          The simulator starts after Q1 FY27. The launch-delay control is a
+          The simulator starts after the reviewed operating baseline. The launch-delay control is a
           counterfactual, measured in quarters. Deferred purchases release over
           two quarters after availability; their starting size and the
           conversion response remain explicit assumptions.
@@ -1169,8 +1172,7 @@ export default function MiniMedApp() {
                   <div className="mm-hero">
                     <div>
                       <p className="mm-eyebrow">
-                        <span className="mm-status-dot" /> MINIMED GROUP · Q1
-                        FY27 BASELINE
+                        <span className="mm-status-dot" /> MINIMED GROUP · {data.baseline.period} BASELINE
                       </p>
                       <h1>
                         Understand the growth.
@@ -1197,27 +1199,27 @@ export default function MiniMedApp() {
                     {[
                       [
                         "Organic revenue growth",
-                        pct(data.baseline.organicGrowth * 100),
-                        "Includes 4–6pp extra-week benefit",
-                        "Q1 FY27:organicGrowth",
+                        Number.isFinite(data.baseline.organicGrowth) ? pct(data.baseline.organicGrowth * 100) : "Not reported",
+                        data.baseline.extraWeekLow !== undefined ? `Includes ${data.baseline.extraWeekLow * 100}–${data.baseline.extraWeekHigh * 100}pp extra-week benefit` : "Reported organic basis; see source",
+                        `${data.baseline.period}:organicGrowth`,
                       ],
                       [
                         "Worldwide new pumps",
                         `~${data.baseline.nps.toLocaleString()}`,
-                        `+${pct(data.baseline.npsGrowth * 100)} YoY · includes renewals`,
-                        "Q1 FY27:nps",
+                        Number.isFinite(data.baseline.npsGrowth) ? `${pct(data.baseline.npsGrowth * 100)} YoY · includes renewals` : "Includes renewals; YoY change not verified",
+                        `${data.baseline.period}:nps`,
                       ],
                       [
                         "CGM attachment",
                         pct(data.baseline.attachment * 100),
                         "Share of the pump user base",
-                        "Q1 FY27:attachment",
+                        `${data.baseline.period}:attachment`,
                       ],
                       [
                         "Reported revenue",
                         usd(data.baseline.revenue),
-                        "Quarter ended July 31, 2026",
-                        "Q1 FY27:revenue",
+                        `Quarter ended ${data.baseline.end}`,
+                        `${data.baseline.period}:revenue`,
                       ],
                     ].map(([label, value, note, id]) => (
                       <button
@@ -1302,7 +1304,7 @@ export default function MiniMedApp() {
                                 title: "Cost normalization",
                                 description:
                                   "Slow / Base / Fast releases the assumed savings over 12 / 8 / 4 quarters. Savings are capped at the disclosed services cost × (1 − assumed replacement cost). The $27m transaction-cost add-back is excluded to prevent double counting.",
-                                source: "Q1 FY27:transitionCosts",
+                                source: `${data.baseline.period}:transitionCosts`,
                                 classification: "Assumed",
                               })
                             }
@@ -1638,6 +1640,10 @@ export default function MiniMedApp() {
                   onAI={ai}
                   annotations={annotations}
                   aiBusy={aiBusy}
+                  onApproved={async () => {
+                    const [d, f, a] = await Promise.all([request("/data"), request("/forecasts"), request("/audit")]);
+                    setData(d); setForecast(f); setAudit(a); setReport(null); setAnnotations(null);
+                  }}
                 />
               )}
               {tab === "events" && <Timeline data={data} onOpen={setSource} />}

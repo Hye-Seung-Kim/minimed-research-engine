@@ -1,0 +1,65 @@
+# Filing extraction and analyst review
+
+The Evidence room now includes a quarterly filing review workflow. OpenAI drafts structured values and citations; deterministic checks and an explicit analyst approval control entry into the research dataset. This feature does not train or automatically improve the forecast model.
+
+## Workflow
+
+1. Select a known MiniMed SEC document and a completed fiscal quarter, such as Q1 FY27.
+2. Choose **Extract with AI**. The server supplies source blocks to the Responses API with a strict schema, `store: false`, a 60-second timeout and an 8,000 output-token cap. At most 120,000 source characters are supplied. Truncation is disclosed. A source excerpt is public data; no API key is sent to the browser.
+3. Inspect each value, its status, unit, exact quote and source block. Inspect the full source to confirm period, column, worldwide scope and adjusted versus GAAP definitions. Missing or ambiguous fields remain null.
+4. Edit values/citations as necessary, add a review note, and choose **Save edits & recheck**. Older revisions cannot overwrite newer edits.
+5. Check the source-review acknowledgement and approve. Draft generation, editing and rejection do not change the dataset.
+
+Without credentials, **Open manual review** opens the same source and validation workflow with empty fields. It never presents deterministic or mocked output as an AI response.
+
+## Supported fields and checks
+
+The schema covers total and product revenues, new pumps sold (including renewals), CGM attachment, pump users, adjusted gross profit, adjusted EBITDA, services costs, extra-week bounds, prior organic revenue and organic growth. Monetary values use USD millions; placements and users use counts; attachment/growth use percent and extra-week effects use percentage points.
+
+Approval requires total revenue, four product categories, NPS and attachment. Quotes must appear in a server-preserved source block and contain the proposed value (or a supported explicit scale). Product revenues must reconcile within a 2m rounding tolerance. Where available, SEC quarterly revenue is checked within 1m. Missing SEC data is disclosed and requires analyst review; no agreement is fabricated.
+
+These checks do not prove semantic correctness. A row can contain several columns or a similar number for another period. Human review is mandatory. This is especially relevant to annual and year-to-date tables. There is no inferred residual revenue, installed base, renewal share or missing cost value.
+
+## History approval versus baseline approval
+
+**Approve operating history** adds the reviewed quarterly row and cited metrics. Existing current-baseline values cannot be changed through this path; corrections need explicit baseline approval.
+
+**Use this quarter as the forecast operating baseline** additionally requires reported pump users, adjusted gross profit, adjusted EBITDA and services costs. A 14-week quarter also requires both extra-week bounds and prior-year organic revenue. Historical quarters cannot move the baseline backwards. The baseline uses the reported user count, with zero bridge quarters. Forecasts retain the existing model/policy calculation and are recomputed from the newly approved snapshot.
+
+The default source menu contains the known financial filings and earnings releases plus discovered 8-K/10-Q/10-K documents. An 8-K may contain no operating data; its primary document is not automatically expanded into attached earnings exhibits. Review will stay blocked when required values are absent. There is no arbitrary URL-fetch endpoint.
+
+## Persistence and failure behavior
+
+Approval writes an immutable record to `reviewed-imports`, preserving the exact source blocks/hash, reviewed fields, review note, generation metadata and draft revision. `extraction-drafts` and `extraction-revisions` retain the proposal and editing history. Dataset writes and collection are serialized. The original source snapshot and every issued forecast remain available.
+
+Approved imports are replayed in approval order after source collection and on startup. Validation and verification CLI reports read the same effective snapshot as the API. Refreshing sources does not silently undo an approved import. A later source correction needs another reviewed decision; automated conflict resolution and approval rollback are not implemented.
+
+If forecast recalculation fails after approval, approval remains saved and the response reports that the forecast is pending. Reopening the forecast retries the calculation. An API refusal, timeout, missing credentials or invalid response does not change model inputs.
+
+## Configuration and actual-call verification
+
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the project's ignored `.env`, then restart the local server. Choose a model available to the account that supports the configured structured-output request. Do not put a key in chat, source control or a client-side `VITE_` variable.
+
+To make a real provider call and compare against the existing reviewed source-specific Q1 metrics:
+
+```sh
+node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q1 --period 'Q1 FY27'
+```
+
+This writes a provider result, citation validation and per-field comparison under `output/ai-check/`. It never approves data. The reference consists of previously reviewed development examples, not an independent holdout. Report correct/missing/incorrect fields separately; a successful HTTP call or schema match is not extraction accuracy. API usage is recorded in tokens where the provider returns it; no unsupported monetary cost estimate is displayed. There is no automatic retry or background AI loop.
+
+**Current verification status (20 October 2026):** The user configured the API key. Authentication/model listing succeeded and `gpt-5.4-mini-2026-03-17` was configured. Two real Q1 extraction attempts returned HTTP 429; no recognized provider quota subtype was returned to this client. There is no successful AI output to score, and no extraction accuracy or latency claim is made. Check API project usage/rate limits and billing, then rerun the check. Tests use labelled test doubles and official-disclosure excerpts. A separate manual browser test using actual Q1 disclosures completed source editing, product/SEC reconciliation and approval into an isolated test database. No test approval was applied to the user dataset.
+
+## API
+
+- `GET /api/minimed/ai/extractions` — sources, drafts and validation states
+- `POST /api/minimed/ai/extractions` — `{sourceId, period, mode: "ai" | "manual"}`
+- `GET /api/minimed/ai/extractions/:id` — saved draft and current validation
+- `PUT /api/minimed/ai/extractions/:id` — reviewed fields, promotion choice, note and expected revision
+- `POST /api/minimed/ai/extractions/:id/approve` — revision, expected data version and source-review acknowledgement
+- `POST /api/minimed/ai/extractions/:id/reject` — revision
+- `GET /api/minimed/ai/extractions/export` — draft, revision and approval history
+
+The existing optional evidence-annotation endpoint remains available. It does not feed forecasts. Challenger-model proposals, guidance narrative generation and automatic event interpretation remain follow-up work.
+
+Structured output is a formatting constraint, not a guarantee of factual correctness: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).

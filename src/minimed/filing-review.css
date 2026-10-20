@@ -1,0 +1,23 @@
+.mm-filing-review label { display: grid; gap: 7px; font-size: 12px; font-weight: 600; }
+.mm-filing-review input, .mm-filing-review select, .mm-filing-review textarea { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--mm-line); border-radius: 5px; color: var(--mm-ink); background: #fff; font: inherit; font-weight: 400; }
+.mm-filing-review textarea { resize: vertical; line-height: 1.5; }
+.mm-filing-review input:focus-visible, .mm-filing-review select:focus-visible, .mm-filing-review textarea:focus-visible { outline: 2px solid #97bb7f; outline-offset: 2px; }
+.mm-filing-create { display: grid; grid-template-columns: minmax(170px,2fr) minmax(110px,1fr) auto auto; gap: 12px; align-items: end; margin: 22px 0 12px; }
+.mm-filing-error { color: #a23f31; font-size: 12px; line-height: 1.6; }
+.mm-filing-list, .mm-filing-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+.mm-filing-list [aria-pressed="true"] { border-color: #206347; background: #f0f5ec; }
+.mm-filing-draft { margin-top: 24px; border-top: 1px solid var(--mm-line); padding-top: 22px; }
+.mm-filing-draft > p, .mm-filing-draft details { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.mm-filing-draft details { margin: 10px 0; }
+.mm-filing-draft summary { cursor: pointer; }
+.mm-filing-blocks { max-height: 320px; overflow: auto; padding: 12px; background: #f7f8f4; }
+.mm-filing-blocks p { margin: 0 0 14px; }
+.mm-filing-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 22px 0; }
+.mm-filing-metrics article { border: 1px solid var(--mm-line); border-radius: 6px; padding: 16px; min-width: 0; }
+.mm-filing-metrics h4 { margin: 0 0 12px; font-size: 13px; }
+.mm-filing-metrics h4 small { display: block; margin-top: 5px; color: #71816e; font-weight: 400; }
+.mm-filing-row { display: grid; grid-template-columns: 1.3fr 1fr 0.7fr; gap: 8px; margin-bottom: 12px; }
+.mm-filing-review label.mm-filing-check { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; line-height: 1.6; }
+.mm-filing-review label.mm-filing-check input { width: auto; margin-top: 3px; }
+@media(max-width:1000px) { .mm-filing-create { grid-template-columns: 1fr 1fr; } }
+@media(max-width:650px) { .mm-filing-metrics, .mm-filing-create { grid-template-columns: 1fr; } .mm-filing-review .mm-panel-head { flex-wrap: wrap; gap: 10px; } }

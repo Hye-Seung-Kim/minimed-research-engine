@@ -15,6 +15,8 @@ import {
   validateInput,
   MODEL_VERSION,
 } from "../shared/minimed/model.js";
+import { createExtractionService } from "./minimed/extraction-service.js";
+import { applyReviewedImports } from "./minimed/reviewed-imports.js";
 import { annotateEvidence } from "./minimed/ai.js";
 
 function work(type, snapshot, input) {
@@ -65,11 +67,19 @@ export async function createApp({
   snapshot: providedSnapshot,
   collector = collect,
   monitorIntervalMs = 0,
+  extractionOptions = {},
 } = {}) {
   const store = providedStore || (await createStore());
   let snapshot = providedSnapshot || (await readSnapshot()),
     refreshing = false,
     activeJobs = 0;
+  snapshot = applyReviewedImports(snapshot, await store.list("reviewed-imports"));
+  let snapshotWrites = Promise.resolve();
+  const withSnapshotWrite = (action) => {
+    const result = snapshotWrites.then(action);
+    snapshotWrites = result.catch(() => {});
+    return result;
+  };
   async function preserveSnapshot(value) {
     if (!(await store.get("snapshots", value.version)))
       await store.put("snapshots", value.version, value);
@@ -89,7 +99,7 @@ export async function createApp({
         activeJobs--;
       }
     },
-    refreshData: async () => {
+    refreshData: () => withSnapshotWrite(async () => {
       refreshing = true;
       try {
         const previous = snapshot;
@@ -102,6 +112,7 @@ export async function createApp({
             `Public-source refresh failed. Previous dataset retained. ${e.message}`,
           );
         }
+        next = applyReviewedImports(next, await store.list("reviewed-imports"));
         await preserveSnapshot(next);
         const before = calibrate(
             previous.panel,
@@ -130,7 +141,12 @@ export async function createApp({
       } finally {
         refreshing = false;
       }
-    },
+    }),
+  });
+  const extractionService = createExtractionService({
+    ...extractionOptions, store, getSnapshot: () => snapshot, withSnapshotWrite,
+    commitSnapshot: (next) => { snapshot = next; },
+    afterApproval: () => forecastService.ensureForecast("reviewed-import"),
   });
   const researchService = createResearchService({ store, getSnapshot: () => snapshot });
   await forecastService.start();
@@ -191,6 +207,20 @@ export async function createApp({
       }
       const route = pathname.replace("/api/minimed", ""),
         method = req.method;
+      if (method === "GET" && route === "/ai/extractions")
+        return json(200, await extractionService.list());
+      if (method === "GET" && route === "/ai/extractions/export")
+        return json(200, await extractionService.export());
+      if (method === "POST" && route === "/ai/extractions")
+        return json(201, await extractionService.create(await body(req)));
+      const extractionMatch = route.match(/^\/ai\/extractions\/([a-f0-9-]+)(?:\/(approve|reject))?$/);
+      if (extractionMatch) {
+        const [, id, action] = extractionMatch;
+        if (method === "GET" && !action) return json(200, await extractionService.get(id));
+        if (method === "PUT" && !action) return json(200, await extractionService.update(id, await body(req)));
+        if (method === "POST" && action === "approve") return json(200, await extractionService.approve(id, await body(req)));
+        if (method === "POST" && action === "reject") return json(200, await extractionService.reject(id, await body(req)));
+      }
       if (method === "GET" && route === "/comparisons")
         return json(200, await comparisonService.list());
       if (method === "POST" && route === "/comparisons")

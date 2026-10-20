@@ -1,0 +1,26 @@
+<section id="roadmap" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:104px 128px 152px;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#246448">11 · Limits and next steps</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#1b3328">Next steps, each tied to a current limit</h2>
+<p style="font-size:32px;line-height:1.35;color:#3d4f45">Ordered by the evidence gap each step closes. More simulation paths cannot fill any of them.</p>
+<table style="font-size:24px;color:#1b3328;font-family:'Manrope', Arial, sans-serif;width:1664px">
+<tr style="background:#eef1ea"><th style="width:5%;text-align:left">#</th><th style="width:34%;text-align:left">Next step</th><th style="width:35%;text-align:left">Limit it removes</th><th style="width:26%;text-align:left">Status today</th></tr>
+<tr><td>1</td><td>Reviewed quarterly update: import, reconcile, approve, roll back</td><td>Baseline pinned to Q1 FY27; new filings are only flagged</td><td style="color:#8a6326">Planned · discovery built</td></tr>
+<tr><td>2</td><td>Operating history: installed base, new vs renewal, churn, costs</td><td>2 quarters of product history; split and churn assumed</td><td style="color:#8a6326">Planned</td></tr>
+<tr><td>3</td><td>Score each issued forecast against simple benchmarks</td><td>0 scored forecasts; 1 retrospective case</td><td style="color:#246448">Built · awaiting Q2 FY27</td></tr>
+<tr><td>4</td><td>Backup and restore test; always-on environment</td><td>Collection stops when the computer sleeps; no full restore tested</td><td style="color:#8a6326">Planned</td></tr>
+<tr><td>5</td><td>Second company: split collection rules from business models</td><td>Parsers and the driver model are MiniMed-specific</td><td style="color:#8a6326">Partly built · shared company registry</td></tr>
+</table>
+<div style="display:flex;flex-direction:row;gap:24px">
+<p style="flex:1;font-size:24px;line-height:1.35;color:#1b3328;background:#e9f1e5;border:1px solid #cfe0c6;border-radius:12px;padding:16px 22px"><b>Done today:</b> collection with provenance, labeled inputs, research workspace, guidance bridge, frozen forecasts, automatic scoring rule.</p>
+<p style="flex:1;font-size:24px;line-height:1.35;color:#1b3328;background:#fcf5e9;border:1px solid #ecdfc7;border-radius:12px;padding:16px 22px"><b>Not yet shown:</b> forecast accuracy, calibrated ranges, MongoDB and AI with real credentials, shared deployment.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1420px;font-size:24px;color:#5f6b63">Source: docs/completion-review-2026-10-20.md, README validation status, forecast-validation.md.</p>
+<p style="position:absolute;right:128px;bottom:64px;width:200px;font-size:24px;color:#5f6b63;text-align:right">12 / 13</p>
+<aside>[1:30] 다음 단계는 각각 지금의 한계 하나와 짝을 지었습니다. 모델을 더 키우는 것이 아니라 증거의 빈칸을 메우는 순서입니다.
+
+1번, 분기 갱신 절차입니다. 지금은 새 공시를 발견만 하고, 운영 기준은 1분기에 묶여 있습니다. 새 분기 지표를 가져와 대조하고, 승인하고, 필요하면 되돌리는 절차를 만듭니다. 2번, 설치 기반, 신규와 교체, 이탈률, 비용 이력입니다. 제품별 이력이 두 분기뿐이라 핵심 비율을 가정으로 두고 있기 때문입니다. 3번, 발행한 예측을 매 분기 채점하고 단순 기준모형과 비교합니다. 채점 규칙과 고정 기록은 이미 만들어져 있고, 2분기 실적을 기다리고 있습니다. 4번, 백업과 복구를 실제로 시험하고, 컴퓨터가 꺼져도 수집이 이어지는 환경을 만듭니다. 5번, 다른 기업으로 넓히려면 수집 규칙과 기업별 사업 모델을 분리해야 합니다. 회사 식별과 SEC 연결은 이미 공통화했지만, 파서와 모델은 아직 MiniMed 전용입니다.
+
+아래 두 칸이 요약입니다. 오늘 보여드린 기능은 완료된 것이고, 예측 정확도와 보정된 범위, MongoDB와 AI 실제 연결, 공유 배포는 아직 보여드리지 못한 부분입니다.
+
+→ 전환: 처음 질문으로 돌아가 마무리하겠습니다.</aside>
+</section>

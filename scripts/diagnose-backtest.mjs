@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {readSnapshot} from '../server/minimed/collect.js';
+import {readEffectiveSnapshot as readSnapshot} from '../server/minimed/effective-snapshot.js';
 import {firstReleaseHistory,quarterlyHistory,forecastPeriod} from '../shared/minimed/history.js';
 import {historicalSnapshot} from '../shared/minimed/backtest.js';
 import {forecastPolicy} from '../shared/minimed/policy.js';

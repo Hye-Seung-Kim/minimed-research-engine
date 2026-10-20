@@ -1,0 +1,20 @@
+<section id="a3-validation" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:104px 128px 152px;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#246448">A3 · Validation detail</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#1b3328">Review gates and the one historical case</h2>
+<p style="font-size:32px;line-height:1.35;color:#3d4f45">Status shown in the app: Insufficient evidence for an accuracy claim.</p>
+<div style="display:flex;flex-direction:row;gap:40px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<h3 style="font-size:32px;font-weight:700;color:#1b3328">Minimum review gates</h3>
+<table style="font-size:24px;color:#1b3328;font-family:'Manrope', Arial, sans-serif;width:780px"><tr style="background:#eef1ea"><th style="width:62%;text-align:left">Gate</th><th style="width:38%;text-align:left">Now</th></tr><tr><td>Contiguous quarterly history</td><td>7 of 8</td></tr><tr><td>Distinct one-quarter origins</td><td>1 of 8</td></tr><tr><td>Historical range cases</td><td>1 of 20</td></tr><tr><td>Beats last quarter on paired MAE</td><td>No: $49.8m vs $6.0m</td></tr></table>
+<p style="font-size:24px;line-height:1.4;color:#5f6b63">Engineering criteria set inside the project, not a statistical guarantee or a competition rule.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<h3 style="font-size:32px;font-weight:700;color:#1b3328">Same case, Q1 FY27 actual $843.0m</h3>
+<table style="font-size:24px;color:#1b3328;font-family:'Manrope', Arial, sans-serif;width:840px"><tr style="background:#eef1ea"><th style="width:50%;text-align:left">Method</th><th style="width:25%;text-align:left">Prediction</th><th style="width:25%;text-align:left">Error</th></tr><tr><td>Model 1.0 (old FX basis)</td><td>$799.5m</td><td>$43.5m</td></tr><tr><td>Model 1.1</td><td>$850.3m</td><td>$7.3m</td></tr><tr><td>Model 1.2 to 1.6</td><td>$892.8m</td><td>$49.8m</td></tr><tr><td>Last reported quarter</td><td>$837.0m</td><td>$6.0m</td></tr></table>
+<p style="font-size:24px;line-height:1.4;color:#5f6b63">1.1 looked accurate because a missing extra week (about +$42m) offset an over-prediction. No version was chosen on this case.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1420px;font-size:24px;color:#5f6b63">Source: output/verification/2026-10-20, docs/forecast-validation.md, live /api/minimed/forecasts</p>
+<p style="position:absolute;right:128px;bottom:64px;width:200px;font-size:24px;color:#5f6b63;text-align:right">A3</p>
+<aside>Q&A용. “단순 예측보다 오차가 큰데 왜 모델이 필요한가” 질문에 쓰는 장입니다. 단 한 건의 사례에서 직전 분기 유지가 이긴 것은 계절 하락과 추가 주 효과가 서로 상쇄된 결과입니다. 1.1 버전이 잘 맞아 보인 것도 오차 상쇄였습니다. 그래서 이 한 건으로 버전을 고르지 않았고, 앞으로 발행 예측을 같은 기준모형과 계속 비교합니다.</aside>
+</section>

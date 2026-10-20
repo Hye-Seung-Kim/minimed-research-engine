@@ -1,0 +1,10 @@
+{
+  "identicalFinancialSignature": true,
+  "originalVersion": "d7a8a920610cd029",
+  "currentVersion": "88b57db1c8bf2010",
+  "originalExplanation": "explained",
+  "currentExplanation": {
+    "status": "unavailable",
+    "reason": "The forecast was built from a different data snapshot. Refresh the forecast before decomposing the gap."
+  }
+}

@@ -8,6 +8,7 @@ import {
   FORECAST_POLICY_VERSION,
 } from "../../shared/minimed/forecast.js";
 import { MODEL_VERSION } from "../../shared/minimed/model.js";
+import { INTERVAL_EVALUATION } from "../../shared/minimed/interval-policy.js";
 
 // A revision driven by a model or policy change is a methodology change, not new evidence.
 function revisionCause(forecast, prior) {
@@ -205,6 +206,8 @@ export function createForecastService({
           scored: scoreForecast(f, getSnapshot()),
         })),
         performance: issuedForecastPerformance(history, getSnapshot()),
+        // Response metadata only; never mutate an issued forecast to update labels.
+        intervalEvaluation: INTERVAL_EVALUATION,
         status: this.status(),
       };
     },

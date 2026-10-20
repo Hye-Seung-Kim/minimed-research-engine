@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { INTERVAL_EVALUATION } from "../../shared/minimed/interval-policy.js";
 const money = (n) =>
   Number.isFinite(n)
     ? `${n < 0 ? "−" : ""}$${Math.abs(n).toFixed(1)}m`
@@ -23,7 +24,7 @@ function Gates({ gates }) {
           <span className={g.pass ? "mm-good" : "mm-risk"}>
             {g.pass ? "Passed" : "Pending"}
           </span>
-          <span>{g.name}</span>
+          <span>{g.name === "One-quarter interval cases" ? "Historical modeled-range cases (+1Q)" : g.name}</span>
           <strong>
             {g.name.startsWith("Lower")
               ? percent(g.actual)
@@ -132,6 +133,7 @@ export function ForecastReliabilitySummary({ value, onValidation }) {
         </p>
       </div>
       <Gates gates={value.gates} />
+      <p className="mm-fine">{INTERVAL_EVALUATION.historical} {INTERVAL_EVALUATION.gate}</p>
       <p className="mm-fine">{value.note}</p>
       <div className="mm-table-wrap">
         <table>
@@ -140,7 +142,7 @@ export function ForecastReliabilitySummary({ value, onValidation }) {
               <th>Horizon</th>
               <th>Reference tests</th>
               <th>MAE</th>
-              <th>Observed 90% coverage</th>
+              <th>Historical 90% range inclusion</th>
             </tr>
           </thead>
           <tbody>
@@ -258,6 +260,7 @@ export function BacktestReport({ report }) {
           </p>
         </div>
         <Gates gates={r.gates} />
+        <p className="mm-fine">{INTERVAL_EVALUATION.historical} {INTERVAL_EVALUATION.gate}</p>
         <p className="mm-fine">
           These are minimum review gates, not statistical guarantees. Policy
           changes inspected against these holdouts require independent future
@@ -282,7 +285,7 @@ export function BacktestReport({ report }) {
                 <th>RMSE</th>
                 <th>MAPE</th>
                 <th>Bias</th>
-                <th>90% coverage</th>
+                <th>Historical 90% range inclusion</th>
                 <th>Interval score ↓</th>
               </tr>
             </thead>

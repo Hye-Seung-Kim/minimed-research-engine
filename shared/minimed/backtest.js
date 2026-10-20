@@ -1,5 +1,6 @@
 import { simulate } from "./model.js";
 import { forecastPolicy } from "./policy.js";
+import { INTERVAL_EVALUATION } from "./interval-policy.js";
 import {
   quarterlyHistory,
   firstReleaseHistory,
@@ -41,7 +42,8 @@ export function summarizeScores(rows) {
   );
   const values = (key) =>
     scored.map((r) => r[key]).filter((x) => x !== null && Number.isFinite(x));
-  const intervals = scored.filter((r) => r.covered90 !== null);
+  const intervals = scored.filter((r) => typeof r.covered90 === "boolean" &&
+    Number.isFinite(r.prediction?.p05) && Number.isFinite(r.prediction?.p95));
   return {
     cases: scored.length,
     origins: new Set(scored.map((r) => r.cutoff)).size,
@@ -304,6 +306,7 @@ export function backtest(snapshot) {
   ];
   return {
     version: VALIDATION_VERSION,
+    intervalEvaluation: INTERVAL_EVALUATION,
     asOf: snapshot.retrievedAt.slice(0, 10),
     status: gates.every((g) => g.pass)
       ? "provisional"

@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { readSnapshot, atomicJson } from "../server/minimed/collect.js";
+import { atomicJson } from "../server/minimed/collect.js";
+import { readEffectiveSnapshot as readSnapshot } from "../server/minimed/effective-snapshot.js";
 import { evaluate } from "../shared/minimed/evaluate.js";
 const snapshot = await readSnapshot();
 const report = { ...evaluate(snapshot), generatedAt: new Date().toISOString() };

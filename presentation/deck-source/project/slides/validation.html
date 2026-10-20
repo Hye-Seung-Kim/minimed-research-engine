@@ -1,0 +1,59 @@
+<section id="validation" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:104px 128px 152px;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#246448">08 · Verification</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#1b3328">Three questions, answered separately</h2>
+<p style="font-size:32px;line-height:1.35;color:#3d4f45">The software and the arithmetic are checked. Forecast accuracy is not yet measured.</p>
+<div style="display:flex;flex-direction:row;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#fdfdfb;border:1px solid #e1e6dd;border-top:6px solid #246448;border-radius:16px;padding:22px 28px">
+<p style="font-size:24px;font-weight:600;color:#5f6b63">Does the software work?</p>
+<p style="font-size:40px;font-weight:700;color:#246448">Yes, locally</p>
+<p style="font-size:24px;line-height:1.35;color:#1b3328">100 of 100 automated tests, lint and build pass; re-run 20 Oct 2026</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#fdfdfb;border:1px solid #e1e6dd;border-top:6px solid #246448;border-radius:16px;padding:22px 28px">
+<p style="font-size:24px;font-weight:600;color:#5f6b63">Can we explain the model?</p>
+<p style="font-size:40px;font-weight:700;color:#246448">Yes</p>
+<p style="font-size:24px;line-height:1.35;color:#1b3328">Inputs labeled; FY27 bridge sums to the median; fixed seed replays exactly</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#fdfdfb;border:1px solid #e1e6dd;border-top:6px solid #8a6326;border-radius:16px;padding:22px 28px">
+<p style="font-size:24px;font-weight:600;color:#5f6b63">Are forecasts accurate?</p>
+<p style="font-size:40px;font-weight:700;color:#8a6326">Not yet known</p>
+<p style="font-size:24px;line-height:1.35;color:#1b3328">0 issued forecasts scored. That is “awaiting results”, not a 0% hit rate</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:row;gap:56px;flex:1;background:#fdfdfb;border:1px solid #e1e6dd;border-radius:16px;padding:24px 32px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:32px;font-weight:700;color:#1b3328">One retrospective test: Q1 FY27, cutoff 3 Jun 2026</h3>
+<div style="position:relative;width:1000px;height:236px">
+<div style="position:absolute;left:440px;top:196px;width:560px;height:2px;background:#9aa79c"></div>
+<p style="position:absolute;left:400px;top:204px;width:80px;font-size:24px;color:#5f6b63;text-align:center">$820m</p>
+<p style="position:absolute;left:587px;top:204px;width:80px;font-size:24px;color:#5f6b63;text-align:center">$850m</p>
+<p style="position:absolute;left:773px;top:204px;width:80px;font-size:24px;color:#5f6b63;text-align:center">$880m</p>
+<p style="position:absolute;left:920px;top:204px;width:80px;font-size:24px;color:#5f6b63;text-align:right">$910m</p>
+<p style="position:absolute;left:0;top:24px;width:400px;font-size:24px;line-height:1.35;color:#1b3328"><b>Model forecast</b><br>$892.8m · error $49.8m</p>
+<p style="position:absolute;left:0;top:112px;width:400px;font-size:24px;line-height:1.35;color:#1b3328"><b>Last-quarter benchmark</b><br>$837.0m · error $6.0m</p>
+<p style="position:absolute;left:760px;top:12px;width:240px;font-size:24px;color:#3d4f45;text-align:center">90% range</p>
+<div style="position:absolute;left:820px;top:50px;width:155px;height:20px;background:#cfe0c6;border-radius:10px"></div>
+<div style="position:absolute;left:883px;top:50px;width:20px;height:20px;background:#173a2b;border-radius:50%"></div>
+<div style="position:absolute;left:536px;top:140px;width:20px;height:20px;background:#55667f;border-radius:50%"></div>
+<div style="position:absolute;left:582px;top:10px;width:3px;height:186px;background:#8a6326"></div>
+<p style="position:absolute;left:594px;top:90px;width:200px;font-size:24px;font-weight:700;color:#8a6326">Actual $843.0m</p>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#246448">Why it missed</p>
+<p style="font-size:24px;line-height:1.35;color:#1b3328">Only 3 quarters were public, so seasonality could not be estimated: about $30m of the miss. The rest was overstated growth.</p>
+<p style="font-size:24px;font-weight:700;color:#246448">What we kept</p>
+<p style="font-size:24px;line-height:1.35;color:#1b3328">The miss stays on record (0 of 1 inside range). No refit to a known quarter. One case proves nothing either way.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1420px;font-size:24px;color:#5f6b63">Model 1.6.0 · policy reference-1.2. Retrospective case was rerun during development; it does not test the current range model.</p>
+<p style="position:absolute;right:128px;bottom:64px;width:200px;font-size:24px;color:#5f6b63;text-align:right">9 / 13</p>
+<aside>[1:30] 검증은 세 가지 질문으로 나눠 말씀드리겠습니다. 이 셋을 섞으면 안 되기 때문입니다.
+
+첫째, 소프트웨어가 의도대로 작동하는가. 자동 테스트 100개, 코드 검사, 빌드가 모두 통과했고 오늘 다시 확인했습니다. 둘째, 가정과 계산을 설명할 수 있는가. 입력마다 라벨이 있고, 가이던스 차이 분해는 중앙값과 정확히 맞으며, 같은 시드로 똑같이 재현됩니다. 셋째, 예측이 맞는가. 아직 모릅니다. 채점할 실적이 0건이고, 이건 적중률 0%가 아니라 발표 대기입니다.
+
+아래는 개발 중 확인한 과거 사례 하나입니다. 6월 3일까지의 자료로 1분기를 예측했더니 모델은 4,980만 달러 틀렸고, 직전 분기를 그대로 쓴 방법은 600만 달러 틀렸습니다. 실제값은 모델의 90% 범위 밖이었습니다.
+
+원인은 당시 공개된 분기가 세 개뿐이라 계절성을 추정할 수 없었던 것이 약 3천만 달러, 나머지는 성장률 과대 추정입니다. 이 실패는 기록에 남겼고, 결과를 아는 분기에 맞춰 모델을 고치지 않았습니다. 한 건으로는 어느 쪽도 입증할 수 없습니다.
+
+→ 전환: 이제 지금까지의 흐름을 실제 화면으로 보여드리겠습니다.</aside>
+</section>
