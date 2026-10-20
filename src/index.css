@@ -1,0 +1,9 @@
+@font-face {font-family:Manrope;src:url('/fonts/manrope-regular.ttf') format('truetype');font-weight:400;font-display:swap;}
+@font-face {font-family:Manrope;src:url('/fonts/manrope-semibold.ttf') format('truetype');font-weight:500 600;font-display:swap;}
+@font-face {font-family:Manrope;src:url('/fonts/manrope-bold.ttf') format('truetype');font-weight:700 800;font-display:swap;}
+:root {font-family:Manrope,Arial,sans-serif;font-synthesis:none;color-scheme:light;background:#f6f7f3;color:#233c32;}
+* {box-sizing:border-box;}
+html,body {margin:0;width:100%;min-height:100%;}
+body {-webkit-font-smoothing:antialiased;}
+#root {min-height:100dvh;}
+button {font:inherit;}

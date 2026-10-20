@@ -1,0 +1,9 @@
+{
+  "experiment": "Synthetic log-random-walk revenue with independent Gaussian quarter shocks; same seven-quarter calendar, zero true seasonality, fitted seasonal adjustment as production",
+  "runs": 10000,
+  "trueSigma": 0.03,
+  "fittedSeasonalUpperBoundCoverage": 0.5799,
+  "noSeasonalEstimationControlCoverage": 0.8984,
+  "averageEstimatedBound": 0.03492886140176865,
+  "nominalClaim": 0.9
+}

@@ -1,0 +1,36 @@
+{
+  "name": "minimed-research-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-minimed.mjs",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "dev:minimed": "node scripts/dev-minimed.mjs",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "data:sync": "node --env-file-if-exists=.env scripts/sync-minimed.mjs",
+    "test": "node --test tests/*.test.js",
+    "data:history": "node --env-file-if-exists=.env scripts/sync-history.mjs",
+    "validate": "node --env-file-if-exists=.env scripts/validate-minimed.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "cheerio": "^1.2.0",
+    "mongodb": "^7.7.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "vite": "^8.3.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "description": "Evidence-linked MiniMed analysis, reference forecasting, and reproducible scenario research."
+}

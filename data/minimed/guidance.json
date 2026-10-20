@@ -1,0 +1,40 @@
+[
+  {
+    "id": "minimed-fy27-guidance-reported-20260901",
+    "companyId": "minimed",
+    "kind": "guidance",
+    "publisher": "MiniMed · Q1 FY27 earnings presentation, slide 15",
+    "publishedAt": "2026-09-01",
+    "targetPeriod": "FY27",
+    "metric": "revenue",
+    "basis": "reported-usd-m",
+    "low": 3430,
+    "high": 3430,
+    "approximate": true,
+    "url": "https://mmx.prnewswire.com/media/MS1979079/Earnings-Presentation-FY27Q1-FINAL.pdf?id=OA2922048&p=original#page=15",
+    "excerpt": "Implied FY27 Reported Revenue; Q1 FY27 Earnings Call ~10.5% ~+30 bps ~$3.43B",
+    "note": "Company's approximate implied reported revenue, using recent exchange rates. Includes the Q1 extra week. This is company guidance, not analyst consensus.",
+    "verification": "reviewed-primary-source",
+    "verifiedAt": "2026-10-19",
+    "status": "active"
+  },
+  {
+    "id": "minimed-fy27-guidance-organic-20260901",
+    "companyId": "minimed",
+    "kind": "guidance",
+    "publisher": "MiniMed · Q1 FY27 earnings release",
+    "publishedAt": "2026-09-01",
+    "targetPeriod": "FY27",
+    "metric": "revenue",
+    "basis": "organic-growth-percent",
+    "low": 10.5,
+    "high": 10.5,
+    "approximate": true,
+    "url": "https://investors.minimed.com/2026-09-01-MiniMed-Delivers-Strong-Start-to-Fiscal-Year-2027-with-U-S-Growth-Acceleration",
+    "excerpt": "Organic revenue growth of approximately 10.5%",
+    "note": "Includes approximately 1.0–1.5 percentage points from the extra week. Organic growth excludes currency effects and Italian payback adjustments; the current model projects reported dollars.",
+    "verification": "reviewed-primary-source",
+    "verifiedAt": "2026-10-19",
+    "status": "active"
+  }
+]

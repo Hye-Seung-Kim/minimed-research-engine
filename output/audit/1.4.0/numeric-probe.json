@@ -1,0 +1,272 @@
+{
+  "volatility": {
+    "status": "estimated",
+    "sigma": 0.029576969037392143,
+    "sampleSigma": 0.016782302031365954,
+    "changes": 6,
+    "meanChange": 0.030151626093191258,
+    "reason": "Seasonally adjusted quarter-on-quarter revenue changes (6) have a sample s.d. of 1.68%; the upper 90% confidence bound, 2.96%, is used as an independent quarterly revenue shock that accumulates over the horizon. In-sample estimate; not validated by out-of-sample coverage."
+  },
+  "seasonality": {
+    "status": "provisional",
+    "effects": {
+      "1": -0.016708104237456604,
+      "2": -0.004031723045575709,
+      "3": 0.002964475504640208,
+      "4": 0.017775351778392103
+    },
+    "rawEffects": {
+      "1": -0.02459695754323386,
+      "2": -0.007443181007216693,
+      "3": 0.004911912069911356,
+      "4": 0.0271282264805392
+    },
+    "observations": 7,
+    "counts": {
+      "1": 2,
+      "2": 1,
+      "3": 2,
+      "4": 2
+    },
+    "residualDof": 2,
+    "residualSd": 0.013281560197938073,
+    "periods": [
+      "Q3 FY25",
+      "Q4 FY25",
+      "Q1 FY26",
+      "Q2 FY26",
+      "Q3 FY26",
+      "Q4 FY26",
+      "Q1 FY27"
+    ],
+    "reason": "Log-linear trend with sum-to-zero quarter effects on 7 publication-dated quarters (2 residual degrees of freedom). Effects are shrunk by n/(n+1) toward no seasonality; estimation error is not in the fan."
+  },
+  "comparison": {
+    "median": 3395.460931639893,
+    "interval": {
+      "p05": 3230.436846620558,
+      "p25": 3325.8420622672584,
+      "p75": 3467.9112015560695,
+      "p95": 3573.3770224900572
+    },
+    "percentile": 63.290811704573755,
+    "explanation": {
+      "status": "explained",
+      "anchor": 3264.6000000000004,
+      "anchorNote": "Reported quarters plus 3 forecast quarters at the 13-week Q1 FY27 run-rate (extra week removed), with no growth, trend or seasonality.",
+      "contributions": [
+        {
+          "id": "installedBase",
+          "label": "Installed-base growth",
+          "detail": "New placements less churn under the assumed renewal share and churn rate.",
+          "value": 55.4180265861759,
+          "policyValue": null
+        },
+        {
+          "id": "growth",
+          "label": "New-patient growth",
+          "detail": "Annual NPS trend used as the new-patient growth proxy.",
+          "value": 0.472260461713654,
+          "policyValue": 0.6993006993006978
+        },
+        {
+          "id": "attachment",
+          "label": "CGM attachment trend",
+          "detail": "Damped logit trend in reported annual attachment.",
+          "value": 27.00346627028518,
+          "policyValue": 74.87101843861132
+        },
+        {
+          "id": "arpu",
+          "label": "CGM revenue per attached user",
+          "detail": "Residual of the damped CGM-to-consumables trend.",
+          "value": -6.603343878273957,
+          "policyValue": -1.0221473817485283
+        },
+        {
+          "id": "seasonality",
+          "label": "Fiscal-quarter seasonality",
+          "detail": "Shrunk seasonal factors relative to the baseline quarter.",
+          "value": 55.64391926141361,
+          "policyValue": null
+        }
+      ],
+      "central": 3396.5343287013147,
+      "monteCarlo": -1.0733970614219288,
+      "modelMedian": 3395.460931639893,
+      "benchmark": 3430,
+      "gap": -34.539068360107194,
+      "levers": [
+        {
+          "id": "attachment",
+          "unit": "%",
+          "label": "End-of-horizon CGM attachment",
+          "policyValue": 74.87101843861132,
+          "range": [
+            40,
+            95
+          ],
+          "required": 82.19783579114332,
+          "reachable": true
+        },
+        {
+          "id": "arpu",
+          "unit": "% / year",
+          "label": "CGM revenue per attached user growth",
+          "policyValue": -1.0221473817485283,
+          "range": [
+            -20,
+            25
+          ],
+          "required": 4.159481826841194,
+          "reachable": true
+        },
+        {
+          "id": "growth",
+          "unit": "% / year",
+          "label": "New-patient placement growth",
+          "policyValue": 0.6993006993006978,
+          "range": [
+            -25,
+            40
+          ],
+          "required": 27.4429218530602,
+          "reachable": true
+        }
+      ],
+      "uniformUplift": 0.01352598552206392,
+      "note": "Contributions explain the model's own number, not the company's. Each lever is solved alone with the others at policy values; together they are alternatives, not a combined requirement. Consumables price per user is not a model lever."
+    }
+  },
+  "medianChanges": [
+    {
+      "h": 1,
+      "quiet": 829.5081998475977,
+      "noisy": 829.7240495385024,
+      "change": 0.21584969090474715
+    },
+    {
+      "h": 2,
+      "quiet": 848.4560058803379,
+      "noisy": 847.8220416743272,
+      "change": -0.6339642060106598
+    },
+    {
+      "h": 3,
+      "quiet": 874.4223999822539,
+      "noisy": 873.6869210766918,
+      "change": -0.735478905562104
+    },
+    {
+      "h": 4,
+      "quiet": 857.7256794421559,
+      "noisy": 856.8538983815488,
+      "change": -0.871781060607077
+    },
+    {
+      "h": 5,
+      "quiet": 881.6594363220805,
+      "noisy": 881.6141835866645,
+      "change": -0.045252735416056566
+    },
+    {
+      "h": 6,
+      "quiet": 900.9919975339851,
+      "noisy": 900.6427743448296,
+      "change": -0.3492231891555093
+    },
+    {
+      "h": 7,
+      "quiet": 927.3717952707254,
+      "noisy": 927.4489933038681,
+      "change": 0.07719803314262208
+    },
+    {
+      "h": 8,
+      "quiet": 908.8965416432923,
+      "noisy": 908.0056666528249,
+      "change": -0.8908749904674096
+    }
+  ],
+  "leverChecks": [
+    {
+      "lever": "attachment",
+      "required": 82.19783579114332,
+      "achievedAnnualMedian": 3429.872684229926,
+      "gapFromGuidance": -0.12731577007389205
+    },
+    {
+      "lever": "arpu",
+      "required": 4.159481826841194,
+      "achievedAnnualMedian": 3429.860856990141,
+      "gapFromGuidance": -0.1391430098587989
+    },
+    {
+      "lever": "growth",
+      "required": 27.4429218530602,
+      "achievedAnnualMedian": 3429.8830154954567,
+      "gapFromGuidance": -0.11698450454332487
+    }
+  ],
+  "newActual": {
+    "yearSpec": {
+      "period": "FY27",
+      "quarters": [
+        1,
+        2,
+        3
+      ],
+      "offset": 843,
+      "reported": [
+        {
+          "period": "Q1 FY27",
+          "value": 843
+        }
+      ]
+    },
+    "history": [
+      {
+        "period": "Q2 FY27",
+        "frequency": "quarterly",
+        "end": "2026-10-30",
+        "availableAt": "2026-12-01",
+        "revenue": 1000,
+        "sourceId": "audit",
+        "method": "Reviewed earnings release",
+        "components": [],
+        "priority": 1
+      }
+    ],
+    "components": [
+      {
+        "period": "Q1 FY27",
+        "type": "actual",
+        "value": 843,
+        "publishedAt": "2026-09-08",
+        "url": "https://www.sec.gov/Archives/edgar/data/2062583/000162828026060926/0001628280-26-060926-index.html"
+      },
+      {
+        "period": "Q2 FY27",
+        "type": "actual",
+        "value": 1000,
+        "publishedAt": "2026-12-01",
+        "url": null
+      },
+      {
+        "period": "Q3 FY27",
+        "type": "forecast",
+        "value": 858.7534870106488,
+        "forecastId": "next"
+      },
+      {
+        "period": "Q4 FY27",
+        "type": "forecast",
+        "value": 877.9817155872031,
+        "forecastId": "next"
+      }
+    ],
+    "modelValue": 3451.3552894472477,
+    "jointOffset": 843
+  },
+  "sameSignatureDifferentVersion": true
+}

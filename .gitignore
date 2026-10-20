@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.minimed/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.sqlite*
+coverage/
+.vscode/
+.idea/
+
+output/validation/

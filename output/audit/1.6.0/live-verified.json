@@ -1,0 +1,14 @@
+{
+  "health": {
+    "status": "ok",
+    "storage": "SQLite · local",
+    "modelVersion": "1.6.0",
+    "policyVersion": "reference-1.2",
+    "dataVersion": "d7a8a920610cd029",
+    "aiConfigured": false,
+    "refreshing": false
+  },
+  "outputVersion": 2,
+  "matchesPriorNumerically": true,
+  "integrityIssues": []
+}
