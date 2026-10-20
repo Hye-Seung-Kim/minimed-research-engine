@@ -1,0 +1,43 @@
+{
+  "modelVersion": "1.6.0",
+  "cases": [
+    {
+      "cutoff": "2026-06-03",
+      "origin": "Q4 FY26",
+      "target": "Q1 FY27",
+      "baseline": 837,
+      "actual": 843,
+      "prediction": {
+        "p05": 880.7520544413121,
+        "p50": 892.7996813760316,
+        "p95": 905.5522694883341
+      },
+      "error": 49.79968137603157,
+      "naiveError": -6,
+      "atCutoff": {
+        "publicQuarters": [
+          "Q3 FY25",
+          "Q3 FY26",
+          "Q4 FY26"
+        ],
+        "seasonality": "unavailable",
+        "seasonalityReason": "Every fiscal quarter must be observed at least once.",
+        "shockLayer": "unavailable",
+        "shockLayerReason": "1 adjacent quarter changes were public; 4 are required. The fan shows parameter uncertainty only and is uncalibrated."
+      },
+      "applied": {
+        "extraWeekUplift": 0.05,
+        "seasonalUplift": 0,
+        "underlying13WeekChange": 0.015872653326542085
+      },
+      "actualImplied": {
+        "disclosedExtraWeek": 0.05,
+        "underlying13WeekChange": -0.04079194401775055
+      },
+      "hindsight": {
+        "seasonalFactor": -0.033895677231116306,
+        "prediction": 862.5376315440661
+      }
+    }
+  ]
+}

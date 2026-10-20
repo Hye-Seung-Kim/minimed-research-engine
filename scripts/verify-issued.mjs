@@ -5,9 +5,9 @@ import {createStore} from '../server/minimed/store.js';
 import {readSnapshot} from '../server/minimed/collect.js';
 import {extractRevenueFacts,firstReleaseHistory} from '../shared/minimed/history.js';
 import {scoreForecast,issuedForecastPerformance} from '../shared/minimed/forecast.js';
-import {backtest,scorePrediction,summarizeScores} from '../shared/minimed/backtest.js';
-import {MODEL_VERSION} from '../shared/minimed/model.js';
-import {FORECAST_POLICY_VERSION} from '../shared/minimed/policy.js';
+import {backtest,historicalSnapshot,scorePrediction,summarizeScores} from '../shared/minimed/backtest.js';
+import {MODEL_VERSION,makeBaseline} from '../shared/minimed/model.js';
+import {FORECAST_POLICY_VERSION,forecastPolicy} from '../shared/minimed/policy.js';
 import {companyIdentityMatches} from '../shared/minimed/companies.js';
 const now=new Date().toISOString();
 const args=process.argv.slice(2);
@@ -40,6 +40,8 @@ const latestCurrent=forecasts.filter(f=>f.modelVersion===MODEL_VERSION&&f.policy
 const first=latestCurrent?.quarterly[0];
 const old=structural.find(r=>r.horizon===1);
 const pretty=v=>v==null?'Not measurable':Number(v).toFixed(2);
+// A fan without the revenue-shock layer is parameter uncertainty only, so its miss is not a coverage result.
+const oldOrigin=old&&actuals.find(r=>r.period===old.trainThrough&&r.availableAt===old.cutoff);const oldHistorical=oldOrigin&&historicalSnapshot(snapshot,oldOrigin);const oldShock=oldHistorical?makeBaseline(oldHistorical,forecastPolicy(oldHistorical).input).volatility:null;
 const md=[
  '# Issued forecast verification',
  '',
@@ -59,7 +61,7 @@ const md=[
  '',
  '## Historical development diagnostic',
  '',
- old?`${old.cutoff} → ${old.period}: prediction $${pretty(old.prediction.p50)}m, actual $${pretty(old.actual)}m, absolute error $${pretty(old.absoluteError)}m (${pretty(old.percentageError)}%). Actual inside the 90% interval: ${old.covered90?'yes':'no'}. Matched last-quarter benchmark absolute error: $${pretty(retrospective.paired.benchmarkMae)}m.`:'No eligible structural historical case.',
+ old?`${old.cutoff} → ${old.period}: prediction $${pretty(old.prediction.p50)}m, actual $${pretty(old.actual)}m, absolute error $${pretty(old.absoluteError)}m (${pretty(old.percentageError)}%). Actual inside the 90% interval: ${old.covered90?'yes':'no'}. Matched last-quarter benchmark absolute error: $${pretty(retrospective.paired.benchmarkMae)}m.${oldShock&&oldShock.status!=='estimated'?` At that cutoff the revenue-shock layer was ${oldShock.status}, so the interval was uncalibrated parameter uncertainty and this miss is not a coverage observation.`:''} Per-case causes: node scripts/diagnose-backtest.mjs.`:'No eligible structural historical case.',
  '',
  'This is a retrospective development test, not a forecast actually issued before that result. It does not establish the new volatility layer’s coverage. Models and policy versions are reported separately; repeated forecast revisions do not create additional independent actual quarters.',
  '',

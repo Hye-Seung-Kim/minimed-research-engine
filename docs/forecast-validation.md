@@ -160,6 +160,8 @@ The shared structural case predicts Q1 FY27 from the Q4 FY26 release on 3 June 2
 
 The model 1.2–1.3 reference 90% range does not contain the actual. The FX-deduction diagnostic now happens to land closer, as the 1.1 basis did before. Neither basis is chosen on that evidence. With one case, which variant "wins" depends on errors that partly offset, not on which specification is correct. Holding current exchange rates for a nominal-dollar target remains the reasoned choice. Every change here was inspected against this holdout, so results are development diagnostics and need confirmation on future issued forecasts.
 
+Why the reference case misses (`node scripts/diagnose-backtest.mjs`): at the 3 June cutoff only Q3 FY25, Q3 FY26 and Q4 FY26 were public. Seasonality needs every fiscal quarter observed and the revenue-shock layer needs four adjacent changes, so both were unavailable. The model added the 5% extra week for the 14-week Q1 FY27 correctly but carried Q4's run-rate into Q1 with +1.6% underlying 13-week growth. Net of the disclosed extra week, the actual fell 4.1%. Today's estimate puts the Q4→Q1 seasonal step at −3.4%; with that hindsight factor the median would be $862.5m, so roughly $30m of the $49.8m miss is missing seasonality and the rest is underlying growth. The $881m–$906m fan was parameter uncertainty only, already labelled uncalibrated, so this miss is not a coverage observation. The last-quarter benchmark's small error comes from the seasonal drop and the extra week roughly cancelling. The issued Q2 FY27 forecast has seven public quarters, provisional seasonality and an estimated shock layer.
+
 The last-quarter benchmark also has an earlier one-quarter case, Q3 FY26 to Q4 FY26, with a $47m error. Its $26.5m MAE across two cases must not be compared directly with the reference model's $49.8m across one case. The UI reports matched-case comparisons explicitly.
 
 Seasonal-naive and damped YoY candidates have no eligible one-quarter cases under the publication-date restriction. They are shown as unmeasured. No results are imputed for missing quarters or unavailable operating inputs. EBITDA is not backtested because comparable, publication-dated cost inputs are insufficient.
@@ -177,6 +179,8 @@ Published forecasts are assessed separately when a later SEC revenue fact or rev
 ```sh
 npm run data:history
 npm run validate
+node scripts/diagnose-backtest.mjs
+node scripts/verify-issued.mjs
 npm test
 npm run lint
 npm run build
