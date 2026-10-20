@@ -60,6 +60,15 @@ This writes a provider result, citation validation and per-field comparison unde
 
 Product revenues reconciled to total (difference 0.00) and revenue matched the SEC fact. Because of the two unit errors the draft could not be approved without correction, which is the intended behavior. This is one document whose reference values were seen during development, so it is a smoke test, not an accuracy estimate.
 
+**Follow-up after one prompt rule (same day):** the instructions now state that a written "4-6% benefit" is 4 and 6 percentage points. This rule was written after seeing the Q1 result.
+
+| Run | Reference metrics exact | Fabricated values | Checks | Can approve |
+|---|---:|---:|---|---|
+| Q4 FY26 release, first run with the rule ([report](../output/ai-check/anthropic-q4-fy26/report.json)) | 10 of 10 | 0 | reconciliation and SEC pass | yes |
+| Q1 FY27 release, rerun ([report](../output/ai-check/anthropic-q1-fy27-unit-rule/report.json)) | 11 of 11 | 0 | reconciliation and SEC pass | yes |
+
+In Q4 FY26 the model took the quarterly column rather than the adjacent year-to-date column (pumps $146m, not $546m), reported installed base (~659,000), and left the FY27 extra-week guidance and the EBITDA-margin guidance unreported for Q4 itself. The five fields it left empty are absent from that release. Q4 FY26 was not used to write any instruction, but its reference values were entered manually earlier in the project; the Q1 rerun only confirms the unit fix on the case it was written for. Two documents are still a smoke test, not an accuracy estimate.
+
 **OpenAI status:** authentication succeeded with `gpt-5.4-mini-2026-03-17`, but two real Q1 extraction attempts returned HTTP 429 with no recognized quota subtype. No OpenAI extraction accuracy is claimed. Tests use labelled test doubles and official-disclosure excerpts. A separate manual browser test using actual Q1 disclosures completed source editing, product/SEC reconciliation and approval into an isolated test database. No test approval was applied to the user dataset.
 
 ## API
