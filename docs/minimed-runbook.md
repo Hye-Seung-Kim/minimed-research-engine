@@ -46,7 +46,7 @@ npm run data:sync
 
 `.env`의 `MONGODB_URI`, `MONGODB_DB`를 설정한 후 서버를 재시작하면 MongoDB 저장소가 선택됩니다. SQLite의 기존 시나리오를 자동 이전하지 않으므로 내보내기 파일을 먼저 보존하세요. 실제 Atlas 접속과 계정 권한은 계정 준비 후 확인해야 합니다.
 
-AI를 쓰려면 `OPENAI_API_KEY`와 계정에서 사용 가능한 `OPENAI_MODEL`을 설정한 후 재시작합니다. Evidence room의 Annotate evidence를 눌러 실행합니다. 공개 공시 발췌와 최근 공개 리뷰를 전송하며 API 사용 비용이 발생할 수 있습니다. 키가 없으면 규칙 기반 처리가 그대로 동작합니다.
+AI를 쓰려면 `ANTHROPIC_API_KEY`(모델 기본값 `claude-sonnet-5-5`)를 설정하거나, `OPENAI_API_KEY`와 계정에서 사용 가능한 `OPENAI_MODEL`을 설정한 후 재시작합니다. 둘 다 있으면 Claude를 쓰며 `AI_PROVIDER`로 바꿀 수 있습니다. Evidence room의 Annotate evidence를 눌러 실행합니다. 공개 공시 발췌와 최근 공개 리뷰를 전송하며 API 사용 비용이 발생할 수 있습니다. 키가 없으면 규칙 기반 처리가 그대로 동작합니다.
 
 ## 검사
 

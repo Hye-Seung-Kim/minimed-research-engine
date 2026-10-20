@@ -1,6 +1,6 @@
 # Filing extraction and analyst review
 
-The Evidence room now includes a quarterly filing review workflow. OpenAI drafts structured values and citations; deterministic checks and an explicit analyst approval control entry into the research dataset. This feature does not train or automatically improve the forecast model.
+The Evidence room now includes a quarterly filing review workflow. An AI provider (Anthropic Claude by default, or OpenAI) drafts structured values and citations; deterministic checks and an explicit analyst approval control entry into the research dataset. This feature does not train or automatically improve the forecast model.
 
 ## Workflow
 
@@ -38,12 +38,13 @@ If forecast recalculation fails after approval, approval remains saved and the r
 
 ## Configuration and actual-call verification
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the project's ignored `.env`, then restart the local server. Choose a model available to the account that supports the configured structured-output request. Do not put a key in chat, source control or a client-side `VITE_` variable.
+Set `ANTHROPIC_API_KEY` (model defaults to `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL`) or `OPENAI_API_KEY` and `OPENAI_MODEL` in the project's ignored `.env`, then restart the local server. `AI_PROVIDER=anthropic|openai` selects explicitly; otherwise the first provider with a key is used, Anthropic first. Both go through `server/minimed/llm.js`: Claude receives the JSON schema as a forced tool call, OpenAI as a strict Structured Outputs format. Claude's document-citation feature is not used because it cannot be combined with a schema-forced response; the deterministic quote-in-block check applies to both providers instead. Do not put a key in chat, source control or a client-side `VITE_` variable.
 
 To make a real provider call and compare against the existing reviewed source-specific Q1 metrics:
 
 ```sh
-node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q1 --period 'Q1 FY27'
+node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q1 --period 'Q1 FY27' --provider anthropic
+node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q1 --period 'Q1 FY27' --provider openai
 ```
 
 This writes a provider result, citation validation and per-field comparison under `output/ai-check/`. It never approves data. The reference consists of previously reviewed development examples, not an independent holdout. Report correct/missing/incorrect fields separately; a successful HTTP call or schema match is not extraction accuracy. API usage is recorded in tokens where the provider returns it; no unsupported monetary cost estimate is displayed. There is no automatic retry or background AI loop.
@@ -62,4 +63,4 @@ This writes a provider result, citation validation and per-field comparison unde
 
 The existing optional evidence-annotation endpoint remains available. It does not feed forecasts. Challenger-model proposals, guidance narrative generation and automatic event interpretation remain follow-up work.
 
-Structured output is a formatting constraint, not a guarantee of factual correctness: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+Structured output is a formatting constraint, not a guarantee of factual correctness: [Anthropic tool use](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview), [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).

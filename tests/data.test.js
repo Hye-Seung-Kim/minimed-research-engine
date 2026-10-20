@@ -129,7 +129,7 @@ test("review windows exclude future reviews and require the minimum in both peri
 });
 test("AI fails clearly without credentials and validates source IDs before accepting annotations", async () => {
   await assert.rejects(
-    annotateEvidence(snapshot, { key: "", model: "" }),
+    annotateEvidence(snapshot, { provider: "openai", key: "", model: "" }),
     /not configured/,
   );
   const fetcher = async () => ({
@@ -158,7 +158,7 @@ test("AI fails clearly without credentials and validates source IDs before accep
     }),
   });
   await assert.rejects(
-    annotateEvidence(snapshot, { key: "test", model: "test", fetcher }),
+    annotateEvidence(snapshot, { provider: "openai", key: "test", model: "test", fetcher }),
     /validation failed/,
   );
 });

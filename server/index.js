@@ -18,6 +18,7 @@ import {
 import { createExtractionService } from "./minimed/extraction-service.js";
 import { applyReviewedImports } from "./minimed/reviewed-imports.js";
 import { annotateEvidence } from "./minimed/ai.js";
+import { aiConfig } from "./minimed/llm.js";
 
 function work(type, snapshot, input) {
   return new Promise((resolve, reject) => {
@@ -228,18 +229,21 @@ export async function createApp({
       const benchmarkMatch = route.match(/^\/comparisons\/([a-zA-Z0-9-]+)$/);
       if (method === "DELETE" && benchmarkMatch)
         return json(200, await comparisonService.archive(benchmarkMatch[1]));
-      if (method === "GET" && route === "/health")
+      if (method === "GET" && route === "/health") {
+        let ai;
+        try { ai = aiConfig(); } catch { ai = { configured: false, label: null, model: null, missing: "AI_PROVIDER" }; }
         return json(200, {
           status: "ok",
           storage: store.mode,
           modelVersion: MODEL_VERSION,
           policyVersion: FORECAST_POLICY_VERSION,
           dataVersion: snapshot.version,
-          aiConfigured: Boolean(
-            process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL,
-          ),
+          aiConfigured: ai.configured,
+          aiProvider: ai.configured ? { name: ai.label, model: ai.model } : null,
+          aiMissing: ai.configured ? null : ai.missing,
           refreshing,
         });
+      }
       if (method === "GET" && route === "/research")
         return json(200, await researchService.list());
       if (method === "GET" && route === "/research/export")

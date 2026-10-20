@@ -21,7 +21,7 @@ export function FilingReview({data,health,onApproved}) {
   return <section className="mm-panel mm-filing-review" aria-label="Filing extraction and review">
     <div className="mm-panel-head"><div><p className="mm-eyebrow">PUBLIC FILING → REVIEWED INPUT</p><h2>Filing extraction & review</h2></div><a href={API+'/export'} target="_blank" rel="noreferrer">Export review history</a></div>
     <p className="mm-description">Extract quarterly operating metrics with source citations, check the arithmetic, then approve a versioned input. AI proposals are drafts. Only an explicit review can change the dataset.</p>
-    {!health.aiConfigured&&<p className="mm-callout">AI is not connected. Set OPENAI_API_KEY and OPENAI_MODEL in the local .env file and restart. Manual source review is available; it does not simulate an AI response.</p>}
+    {!health.aiConfigured&&<p className="mm-callout">AI is not connected. Set {health.aiMissing||'ANTHROPIC_API_KEY'} in the local .env file and restart. Manual source review is available; it does not simulate an AI response.</p>}
     {error&&<p role="alert" className="mm-filing-error">{error}</p>}{notice&&<p role="status" className="mm-callout">{notice}</p>}
     <div className="mm-filing-create">
       <label>Public filing<select value={sourceId} onChange={e=>{setSourceId(e.target.value);const s=catalog?.sources.find(s=>s.id===e.target.value);if(s?.suggestedPeriod)setPeriod(s.suggestedPeriod);}} disabled={busy}>{catalog?.sources.map(s=><option key={s.id} value={s.id}>{s.name} · {s.publishedAt}</option>)}</select></label>
@@ -29,7 +29,7 @@ export function FilingReview({data,health,onApproved}) {
       <button className="mm-primary" disabled={busy||dirty||!health.aiConfigured||!catalog} onClick={()=>create('ai')}>{busy?'Working…':'Extract with AI'}</button>
       <button className="mm-secondary" disabled={busy||dirty||!catalog} onClick={()=>create('manual')}>Open manual review</button>
     </div>
-    <p className="mm-fine">One request per click; up to 120,000 source characters and 8,000 output tokens. Public filing text is sent to OpenAI when AI extraction is selected. Table columns, fiscal periods and adjusted/GAAP definitions require a human check.</p>
+    <p className="mm-fine">One request per click; up to 120,000 source characters and 8,000 output tokens. Public filing text is sent to {health.aiProvider?`${health.aiProvider.name} (${health.aiProvider.model})`:'the configured AI provider'} when AI extraction is selected. Table columns, fiscal periods and adjusted/GAAP definitions require a human check.</p>
     <div className="mm-filing-list" aria-label="Saved extraction drafts">{catalog?.drafts.map(row=><button key={row.id} className="mm-secondary" disabled={busy||dirty} aria-pressed={draft?.id===row.id} onClick={()=>select(row)}>{row.period} · {row.generation.provider} · {row.status} · r{row.revision}</button>)}<button className="mm-secondary" disabled={busy||dirty} onClick={load}>Reload reviews</button></div>
     {dirty&&<p role="status" className="mm-fine">Unsaved review edits. Save and recheck before approval or switching drafts.</p>}
     {draft&&<div className="mm-filing-draft">
