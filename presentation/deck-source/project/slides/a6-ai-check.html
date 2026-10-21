@@ -1,0 +1,11 @@
+<section id="a6-ai-check" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:96px 128px 136px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:64px;font-weight:700;line-height:1.08;letter-spacing:-1.5px;color:#17302a;width:1664px">A6 · Claude extraction tests</h2>
+<table style="font-size:32px;color:#17302a;font-family:'Manrope', Arial, sans-serif;width:1664px"><tr style="background:#e7ede3"><th style="width:34%;text-align:left">Run, 20 Oct 2026</th><th style="width:20%;text-align:left">Fields matched</th><th style="width:14%;text-align:left">Invented</th><th style="width:32%;text-align:left">Approval</th></tr><tr><td>Q1 FY27 release, first run</td><td>9 of 11</td><td>0</td><td>Blocked: 2 unit errors</td></tr><tr><td>Q1 FY27, updated instructions</td><td>11 of 11</td><td>0</td><td>Possible after review</td></tr><tr><td>Q4 FY26 release</td><td>10 of 10</td><td>0</td><td>Possible after review</td></tr></table>
+<div style="display:flex;flex-direction:row;gap:64px;border-top:2px solid #c9d3c6;padding:24px 0px 0px 0px">
+<div style="flex:1"><p style="font-size:30px;font-weight:400;line-height:1.35;color:#2f4238;">Fields missing from a release came back as not reported. In Q4 the model took the quarterly column, not year-to-date.</p></div>
+<div style="flex:1"><p style="font-size:30px;font-weight:400;line-height:1.35;color:#9a5b1e;">The instructions were updated after the first Q1 result, and reference values were seen during development. Tested on two filings; accuracy is not yet established.</p></div>
+</div>
+<p style="position:absolute;left:128px;bottom:52px;width:1400px;font-size:24px;color:#56635a">Model claude-sonnet-5-5. Source: output/ai-check/*/report.json; docs/ai-filing-review.md.</p>
+<p style="position:absolute;right:128px;bottom:52px;width:160px;font-size:24px;color:#56635a;text-align:right">A6</p>
+<aside>Q&A용. Claude로 실적 발표 두 건을 세 번 추출했습니다. 1분기 첫 실행은 11개 중 9개가 일치했고, 두 개는 값은 맞지만 추가 주 효과 단위를 퍼센트로 돌려줘 승인이 막혔습니다. 추출 지시문을 보완한 뒤 1분기 11개, 4분기 10개가 일치했고, 없는 값을 만든 경우는 없었습니다. 규칙은 1분기 결과를 보고 만들었고 기준값도 개발 중 본 것이라, 두 문서의 동작 확인일 뿐 일반적인 추출 정확도가 아닙니다.</aside>
+</section>

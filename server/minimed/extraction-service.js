@@ -26,7 +26,7 @@ export function createExtractionService({store,getSnapshot,withSnapshotWrite,com
         const document=await readDocument(captured,target.sourceId);
         if(!document.publishedAt||document.publishedAt>today()||document.publishedAt<target.end)throw fail('Source publication date does not support this completed quarter.');
         const generated=input.mode==='manual'?{fields:blankExtraction(),provider:'manual',model:null,usage:null}:await extract(document,target);
-        const row={id:randomUUID(),createdAt:clock().toISOString(),revision:1,status:'draft',dataVersion:captured.version,...target,document,fields:generated.fields,generation:{provider:generated.provider,model:generated.model,version:generated.version||null,usage:generated.usage},promote:false,reviewNote:''};
+        const row={id:randomUUID(),createdAt:clock().toISOString(),revision:1,status:'draft',dataVersion:captured.version,...target,document,fields:generated.fields,generation:{provider:generated.provider,model:generated.model,version:generated.version||null,usage:generated.usage,...(generated.replayedFrom?{replayedFrom:generated.replayedFrom}:{})},promote:false,reviewNote:''};
         // Invalid content stays visibly blocked for correction; malformed shapes cannot render.
         if(!Array.isArray(row.fields)||row.fields.length!==EXTRACTION_FIELDS.length||EXTRACTION_FIELDS.some(f=>row.fields.filter(r=>r?.key===f.key).length!==1))throw fail('Extraction returned incomplete metric rows.',502);
         for(const r of row.fields)if(typeof r.unit!=='string'||typeof r.quote!=='string'||typeof r.blockId!=='string'||!['found','not-reported','ambiguous'].includes(r.status)||!(r.value===null||typeof r.value==='number'))throw fail('Extraction returned malformed values.',502);

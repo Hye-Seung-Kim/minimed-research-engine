@@ -33,7 +33,7 @@ export function FilingReview({data,health,onApproved}) {
     <div className="mm-filing-list" aria-label="Saved extraction drafts">{catalog?.drafts.map(row=><button key={row.id} className="mm-secondary" disabled={busy||dirty} aria-pressed={draft?.id===row.id} onClick={()=>select(row)}>{row.period} · {row.generation.provider} · {row.status} · r{row.revision}</button>)}<button className="mm-secondary" disabled={busy||dirty} onClick={load}>Reload reviews</button></div>
     {dirty&&<p role="status" className="mm-fine">Unsaved review edits. Save and recheck before approval or switching drafts.</p>}
     {draft&&<div className="mm-filing-draft">
-      <div className="mm-panel-head"><h3>{draft.period} · {draft.status}</h3><span>Revision {draft.revision} · {draft.generation.provider}{draft.generation.model?` / ${draft.generation.model}`:''}</span></div>
+      <div className="mm-panel-head"><h3>{draft.period} · {draft.status}</h3><span>Revision {draft.revision} · {draft.generation.provider}{draft.generation.model?` / ${draft.generation.model}`:''}{draft.generation.replayedFrom?' · loaded from a saved live run':''}</span></div>
       <p><a href={draft.document.url} target="_blank" rel="noreferrer">{draft.document.name} ↗</a> · published {draft.document.publishedAt} · SHA-256 {draft.document.hash.slice(0,12)}</p>
       {draft.document.truncated&&<p className="mm-filing-error">Only part of this document was supplied. Missing fields may be outside the extract. Review the original before approval.</p>}
       <details><summary>Source blocks ({draft.document.blocks.length})</summary><div className="mm-filing-blocks">{draft.document.blocks.map(b=><p key={b.id}><strong>{b.id}</strong> {b.text}</p>)}</div></details>

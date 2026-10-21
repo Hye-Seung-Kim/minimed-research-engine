@@ -13,7 +13,9 @@
     "data:sync": "node --env-file-if-exists=.env scripts/sync-minimed.mjs",
     "test": "node --test tests/*.test.js",
     "data:history": "node --env-file-if-exists=.env scripts/sync-history.mjs",
-    "validate": "node --env-file-if-exists=.env scripts/validate-minimed.mjs"
+    "validate": "node --env-file-if-exists=.env scripts/validate-minimed.mjs",
+    "demo:check": "node scripts/demo-check.mjs",
+    "demo:seed": "node --env-file-if-exists=.env scripts/seed-demo-drafts.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

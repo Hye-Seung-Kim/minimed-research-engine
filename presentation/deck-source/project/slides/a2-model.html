@@ -1,24 +1,20 @@
-<section id="a2-model" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:104px 128px 152px;display:flex;flex-direction:column;gap:20px">
-<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#246448">A2 · Model mechanics</p>
-<h2 style="font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#1b3328">The equations behind the reference forecast</h2>
-<p style="font-size:32px;line-height:1.35;color:#3d4f45">USD millions; users and pumps in units. Quarterly and annual data are never mixed in one series.</p>
-<div style="display:flex;flex-direction:row;gap:32px;flex:1">
-<div style="flex:1;display:flex;flex-direction:column;gap:12px;background:#fdfdfb;border:1px solid #e1e6dd;border-radius:16px;padding:26px 30px">
-<h3 style="font-size:32px;font-weight:700;color:#1b3328">Adoption and revenue</h3>
-<p style="font-family:'Courier New', monospace;font-size:24px;line-height:1.45;color:#1b3328">users(t) = users(t−1) × (1 − churn)<br>           + new placements(t)</p>
-<p style="font-family:'Courier New', monospace;font-size:24px;line-height:1.45;color:#1b3328">renewals(t) = NPS0 × renewal share<br>              × users(t−1) / users0</p>
-<p style="font-family:'Courier New', monospace;font-size:24px;line-height:1.45;color:#1b3328">CGM(t) = CGM0 × users(t)/users0<br>         × attach(t)/attach0 × g^(t/4)</p>
-<p style="font-family:'Courier New', monospace;font-size:24px;line-height:1.45;color:#1b3328">consumables(t) = cons0 × users(t)/users0<br>pumps(t) = pumps0 × NPS(t) / NPS0</p>
+<section id="a2-model" data-transition="fade" style="background:#f6f7f3;color:#2f4238;font-family:'Manrope', Arial, sans-serif;padding:96px 128px 136px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:64px;font-weight:700;line-height:1.08;letter-spacing:-1.5px;color:#17302a;width:1664px">A2 · Model equations</h2>
+<div style="display:flex;flex-direction:row;gap:64px;flex:1">
+<div style="flex:1.1;display:flex;flex-direction:column;gap:18px;border-top:2px solid #c9d3c6;padding:22px 0px 0px 0px">
+<p style="font-family:'Courier New', monospace;font-size:30px;line-height:1.45;color:#17302a">users(t) = users(t−1)·(1 − churn) + new(t)</p>
+<p style="font-family:'Courier New', monospace;font-size:30px;line-height:1.45;color:#17302a">CGM(t) = CGM0 · users(t)/users0 · attach(t)/attach0 · g^(t/4)</p>
+<p style="font-family:'Courier New', monospace;font-size:30px;line-height:1.45;color:#17302a">consumables(t) = cons0 · users(t)/users0</p>
+<p style="font-family:'Courier New', monospace;font-size:30px;line-height:1.45;color:#17302a">pumps(t) = pumps0 · NPS(t)/NPS0</p>
+<p style="font-family:'Courier New', monospace;font-size:30px;line-height:1.45;color:#17302a">start = 843 − 716 × 0.05 = 807.2</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;gap:12px;background:#fdfdfb;border:1px solid #e1e6dd;border-radius:16px;padding:26px 30px">
-<h3 style="font-size:32px;font-weight:700;color:#1b3328">Baseline and uncertainty</h3>
-<p style="font-family:'Courier New', monospace;font-size:24px;line-height:1.45;color:#1b3328">start = 843 − 716 × 0.05 = 807.2</p>
-<p style="font-size:24px;line-height:1.4;color:#3d4f45">Extra week removed using prior-year organic revenue; added back only in a 14-week target quarter (next one: FY32).</p>
-<p style="font-size:24px;line-height:1.4;color:#3d4f45">Draws: truncated normal (growth), triangular (conversion), beta (attachment), lognormal (CGM revenue per user). 5,000 paths, 8 quarters, fixed seed.</p>
-<p style="font-size:24px;line-height:1.4;color:#3d4f45">Revenue shocks: volatility estimated from 7 public quarters and redrawn per path. Shapley values explain the arithmetic, not historical causes.</p>
+<div style="flex:1;display:flex;flex-direction:column;gap:18px;border-top:2px solid #c9d3c6;padding:22px 0px 0px 0px">
+<p style="font-size:30px;font-weight:400;line-height:1.35;color:#2f4238;">Attachment moves linearly from 69% toward its target over the horizon: 71.2% at the end of FY27 on the way to 74.9% in Q1 FY29.</p>
+<p style="font-size:30px;font-weight:400;line-height:1.35;color:#2f4238;">Renewals add pump revenue, not users. The extra week is removed from the 14-week base quarter.</p>
+<p style="font-size:30px;font-weight:400;line-height:1.35;color:#2f4238;">5,000 paths, 8 quarters, fixed seed. Shapley values explain the arithmetic, not historical causes.</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1420px;font-size:24px;color:#5f6b63">Source: shared/minimed/model.js, policy.js, seasonality.js; docs/minimed-architecture.md</p>
-<p style="position:absolute;right:128px;bottom:64px;width:200px;font-size:24px;color:#5f6b63;text-align:right">A2</p>
-<aside>Q&A용. 사용자 수는 이탈을 빼고 신규를 더해 굴러가고, 교체는 사용자를 늘리지 않습니다. 시작 매출 807.2는 공시된 추가 주 효과만 뺀 값입니다. 분포의 폭은 잠정값이고, 기여도 분해는 계산을 설명할 뿐 과거 인과를 입증하지 않습니다.</aside>
+<p style="position:absolute;left:128px;bottom:52px;width:1400px;font-size:24px;color:#56635a">Model 1.6.0, policy reference-1.2. Source: shared/minimed/model.js, policy.js, seasonality.js. USD millions.</p>
+<p style="position:absolute;right:128px;bottom:52px;width:160px;font-size:24px;color:#56635a;text-align:right">A2</p>
+<aside>Q&A용. 사용자 수는 이탈을 빼고 신규를 더해 굴러가고, 교체는 사용자를 늘리지 않습니다. 결합률은 출발값에서 목표값까지 분기마다 선형으로 움직여, 기준 정책에서 FY27 말 71.2%, FY29 1분기 74.9%가 됩니다. 시작 매출 807.2는 공시된 추가 주 효과만 뺀 값입니다. 기여도 분해는 계산을 설명할 뿐 과거 인과를 입증하지 않습니다.</aside>
 </section>
