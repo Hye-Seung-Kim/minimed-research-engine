@@ -1,5 +1,100 @@
 # MiniMed Growth Engine
 
+**English** · [한국어](#한국어)
+
+## English
+
+A research dashboard that links MiniMed's public filings and product disclosures to analyze reported results, issue a versioned quarterly reference forecast, and compare it with user scenarios. It is a standalone project: front end (React + Vite), local API, collectors, model and tests. It runs locally without MongoDB or any API key; an AI key is only needed for the AI filing-extraction feature.
+
+> The current model (1.6.0, policy reference-1.2) uses reviewed **Q1 FY27** results as its baseline. Forecast ranges are model outputs under stated assumptions, not a validated investment forecast.
+
+### Quick start
+
+Requires Node.js 22.13+ and npm.
+
+```sh
+git clone https://github.com/Hye-Seung-Kim/minimed-research-engine.git
+cd minimed-research-engine
+npm ci
+cp .env.example .env      # then edit .env (see below)
+npm run dev
+```
+
+- App: http://127.0.0.1:5173/ (analysis `#analysis`, forecast `#forecast`, research `#research`)
+- API health: http://127.0.0.1:4100/api/minimed/health
+
+For a production-style run serving the built app and the API on one port: `npm run build && npm start`, then open http://127.0.0.1:4100/.
+
+### Testing the AI features: put your API key in `.env`
+
+The AI filing extraction (Evidence room → **Filing extraction & review**) needs an API key. **Put the key in the project's `.env` file** (it is git-ignored and read only by the server; never put it in source code, chat or a `VITE_` variable):
+
+```sh
+# .env
+ANTHROPIC_API_KEY=sk-ant-...        # Claude (default provider)
+# ANTHROPIC_MODEL=claude-sonnet-5-5 # optional, this is the default
+
+# Or use OpenAI instead:
+# AI_PROVIDER=openai
+# OPENAI_API_KEY=sk-...
+# OPENAI_MODEL=<a model that supports structured outputs>
+```
+
+Then restart the server (`npm run dev` or `npm start`) and check that it picked up the key:
+
+```sh
+curl -s http://127.0.0.1:4100/api/minimed/health   # "aiConfigured": true, "aiProvider": {...}
+```
+
+To make one real extraction call and compare it with the reviewed reference values (writes a report under `output/ai-check/`, never approves data):
+
+```sh
+node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --provider anthropic
+node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --source q4 --period 'Q4 FY26' --provider anthropic
+```
+
+Without a key everything else works, and **Open manual review** gives the same review workflow with empty fields.
+
+**How it works:** the AI only drafts values with exact quotes. Deterministic checks then verify that each quote is in the source block, the number is in the quote, units are correct, product revenues sum to total (±$2m) and total matches SEC data (±$1m). Nothing enters the dataset until an analyst adds a review note, acknowledges the source review and approves. Approved imports are stored as an immutable ledger and replayed on startup; issued forecasts are never rewritten.
+
+**Live Claude results (20 Oct 2026, `claude-sonnet-5-5`):** Q1 FY27 release 9/11 reference metrics exact on the first run (two extra-week bounds had unit `%` instead of percentage points and were blocked by the unit check); after one unit rule, Q4 FY26 10/10 and Q1 FY27 rerun 11/11. Zero fabricated values in all runs. Two documents are a smoke test, not an accuracy estimate. Details: [docs/ai-filing-review.md](docs/ai-filing-review.md).
+
+### Forecast verification status (as of 2026-10-20)
+
+- **No issued forecast can be scored yet**: all six stored forecasts target Q2 FY27 or later, which is not yet reported. This is "awaiting results", not 0% accuracy.
+- Pre-registered Q2 FY27 forecast: median **$829.06m**, 90% range **$788.49m–$875.23m**; frozen with hashes and SEC data in a [commit](output/verification/2026-10-20/verification.md) before the release.
+- FY27 median $3,394.6m (90% range $3,225m–$3,572m); company guidance (~$3,430m) sits at the 66th percentile.
+- One retrospective check (Q4 FY26 → Q1 FY27, cutoff 2026-06-03): $892.8m forecast vs $843.0m actual (5.9% error, outside the range). About $30m of the miss comes from seasonality that could not be estimated from the three quarters public at the time; reproduce with `node scripts/diagnose-backtest.mjs`.
+
+### Commands
+
+```sh
+npm test            # unit and API tests (no external calls)
+npm run lint
+npm run build
+npm run validate    # walk-forward validation report
+node scripts/verify-issued.mjs   # score issued forecasts against new SEC actuals
+npm run demo:check  # read-only check of a running server against the presentation numbers
+npm run demo:seed   # load saved live Claude runs as review drafts (no AI call, no approval)
+```
+
+### Main `.env` settings
+
+| Variable | Purpose |
+|---|---|
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | Claude key; model defaults to `claude-sonnet-5-5` |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | Optional OpenAI alternative (model required) |
+| `AI_PROVIDER` | `anthropic` or `openai`; if unset, the first provider with a key (Anthropic first) |
+| `SEC_USER_AGENT` | SEC request identity; include a real contact email |
+| `MINIMED_REFRESH_HOURS` | Scheduled source refresh, default `6`; `0` disables |
+| `PORT` | API port, default `4100` |
+
+More: [architecture](docs/minimed-architecture.md) · [runbook](docs/minimed-runbook.md) · [forecast validation](docs/forecast-validation.md) · [research workflow](docs/research-workflow.md)
+
+---
+
+## 한국어
+
 공개 공시와 제품 자료를 연결해 MiniMed의 실제 실적을 분석하고, 분기별 기준 예측과 사용자 시나리오를 비교하는 연구용 대시보드입니다.
 
 MiniMed 관련 프런트엔드, API, 수집기, 계산 모델, 테스트만 포함한 **독립 프로젝트**입니다. MongoDB Atlas나 AI API 키 없이 로컬에서 실행할 수 있습니다.
@@ -89,7 +184,7 @@ SEC 이용 기준: [EDGAR APIs](https://www.sec.gov/search-filings/edgar-applica
 | `MONGODB_URI` | 선택 사항. 설정하면 SQLite 대신 MongoDB 사용 |
 | `MONGODB_DB` | 기본 `minimed_growth_engine` |
 | `AI_PROVIDER` | 선택 사항. `anthropic` 또는 `openai`. 비우면 키가 있는 쪽을 쓰며, 둘 다 있으면 Anthropic |
-| `ANTHROPIC_API_KEY` | 선택 사항. 공시 추출·공개 자료 주석 생성용 Claude API 키 |
+| `ANTHROPIC_API_KEY` | 선택 사항. 공시 추출·공개 자료 주석 생성용 Claude API 키. **AI 기능 테스트 시 `.env`에 입력** |
 | `ANTHROPIC_MODEL` | 기본 `claude-sonnet-5-5` |
 | `OPENAI_API_KEY` | 선택 사항. OpenAI를 쓸 때의 키 |
 | `OPENAI_MODEL` | OpenAI 사용 시 필수. 구조화 출력이 가능한 계정 내 모델 |
@@ -214,4 +309,4 @@ public/fonts/         Manrope 폰트와 OFL 라이선스
 
 Evidence room의 **Filing extraction & review**에서 공시와 분기를 선택해 AI 추출 초안을 만들고, 원문·수치·단위·매출 합계·SEC 대조 결과를 검토할 수 있습니다. 수정 후 저장하고 검토 메모와 확인을 남겨야 승인됩니다. 승인된 운영 이력과 예측 기준 분기 변경은 별도 선택이며, 기준 변경에는 사용자 기반과 비용 등 필수 자료가 필요합니다. 키가 없을 때는 빈 양식으로 수동 검토할 수 있으며 AI 응답으로 표시하지 않습니다.
 
-승인 이력은 데이터 갱신과 재시작 후에도 적용되고, 과거 예측 원본은 보존됩니다. AI 공급자는 Claude(기본)와 OpenAI 중에서 고를 수 있습니다. Claude(`claude-sonnet-5-5`)로 Q1 FY27 실적 발표문을 실제 추출한 결과, 기존 검토값 11개 중 9개가 값·단위·인용까지 일치했습니다. 나머지 2개(추가 주 효과 4%·6%)는 값은 맞았지만 단위를 `%`로 표기해 검사에서 차단되었습니다. 이 문서에 없는 4개 항목은 `not-reported`로 비워 두었고, 지어낸 값은 0개였습니다. 제품 매출 합계와 SEC 매출 대조는 모두 통과했습니다. 이후 지시문에 "4-6%는 4·6%p로 표기"라는 규칙 한 줄을 추가했습니다. 그다음 지시문 작성에 쓰지 않은 Q4 FY26 발표문을 추출한 결과, 기준값 10개가 모두 일치했고 지어낸 값은 0개였으며 검사도 모두 통과했습니다. 바로 옆의 연간 누계 열($546m)이 아니라 분기 열($146m)을 골랐고, FY27 추가 주 가이던스는 Q4 값으로 잘못 넣지 않았습니다. Q1 재실행에서는 단위 문제가 해결되어 11개 모두 일치했습니다. 공시 2건만 본 동작 확인이므로 정확도 추정치는 아닙니다([Q1](output/ai-check/anthropic-q1-fy27/report.json), [Q4](output/ai-check/anthropic-q4-fy26/report.json), [Q1 재실행](output/ai-check/anthropic-q1-fy27-unit-rule/report.json)). 키를 설정한 뒤 `node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --provider anthropic`으로 실제 호출과 기존 검토값의 필드별 대조를 기록할 수 있고, `--provider openai`로 같은 공시를 비교할 수 있습니다. [설계·사용법·제한 사항 (English)](docs/ai-filing-review.md).
+승인 이력은 데이터 갱신과 재시작 후에도 적용되고, 과거 예측 원본은 보존됩니다. AI 공급자는 Claude(기본)와 OpenAI 중에서 고를 수 있습니다. Claude(`claude-sonnet-5-5`)로 Q1 FY27 실적 발표문을 실제 추출한 결과, 기존 검토값 11개 중 9개가 값·단위·인용까지 일치했습니다. 나머지 2개(추가 주 효과 4%·6%)는 값은 맞았지만 단위를 `%`로 표기해 검사에서 차단되었습니다. 이 문서에 없는 4개 항목은 `not-reported`로 비워 두었고, 지어낸 값은 0개였습니다. 제품 매출 합계와 SEC 매출 대조는 모두 통과했습니다. 이후 지시문에 "4-6%는 4·6%p로 표기"라는 규칙 한 줄을 추가했습니다. 그다음 지시문 작성에 쓰지 않은 Q4 FY26 발표문을 추출한 결과, 기준값 10개가 모두 일치했고 지어낸 값은 0개였으며 검사도 모두 통과했습니다. 바로 옆의 연간 누계 열($546m)이 아니라 분기 열($146m)을 골랐고, FY27 추가 주 가이던스는 Q4 값으로 잘못 넣지 않았습니다. Q1 재실행에서는 단위 문제가 해결되어 11개 모두 일치했습니다. 공시 2건만 본 동작 확인이므로 정확도 추정치는 아닙니다([Q1](output/ai-check/anthropic-q1-fy27/report.json), [Q4](output/ai-check/anthropic-q4-fy26/report.json), [Q1 재실행](output/ai-check/anthropic-q1-fy27-unit-rule/report.json)). **AI 기능을 테스트하려면 `.env` 파일에 API 키(`ANTHROPIC_API_KEY`)를 넣고** 서버를 재시작하세요. 그 뒤 `node --env-file-if-exists=.env scripts/check-ai-extraction.mjs --provider anthropic`으로 실제 호출과 기존 검토값의 필드별 대조를 기록할 수 있고, `--provider openai`로 같은 공시를 비교할 수 있습니다. [설계·사용법·제한 사항 (English)](docs/ai-filing-review.md).
