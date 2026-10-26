@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/minimed/:path*",
+      "destination": "https://minimed-research-engine.onrender.com/api/minimed/:path*"
+    }
+  ]
+}

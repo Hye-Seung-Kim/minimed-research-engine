@@ -25,6 +25,10 @@ npm run dev
 
 For a production-style run serving the built app and the API on one port: `npm run build && npm start`, then open http://127.0.0.1:4100/.
 
+### Public deployment (read-only)
+
+The Vercel site serves the front end and proxies `/api/minimed/*` to the API on Render (`vercel.json`). The Render service (`render.yaml`) runs with `MINIMED_READ_ONLY=1` and no AI key: viewing, forecasts and the scenario lab work; edits, approvals and AI extraction return 403 (use a local run for those). On each start it loads `deploy/demo-state.json`, so the public numbers match the local demo. After changing local data, refresh it with `node scripts/export-demo-state.mjs` and commit the file.
+
 ### Testing the AI features: put your API key in `.env`
 
 The AI filing extraction (Evidence room → **Filing extraction & review**) needs an API key. **Put the key in the project's `.env` file** (it is git-ignored and read only by the server; never put it in source code, chat or a `VITE_` variable):

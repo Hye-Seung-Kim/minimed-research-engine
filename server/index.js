@@ -3,7 +3,7 @@ import { createComparisonService } from "./minimed/comparison-service.js";
 import { createResearchService } from "./minimed/research-service.js";
 import { FORECAST_POLICY_VERSION } from "../shared/minimed/policy.js";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
@@ -64,6 +64,30 @@ async function body(req) {
   }
 }
 const fail = (status, message) => Object.assign(new Error(message), { status });
+const csv = (value) =>
+  new Set((value || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
+// Public deployments name their hosts and origins explicitly; everything else stays local-only.
+const allowedHosts = csv(
+  [process.env.MINIMED_ALLOWED_HOSTS, process.env.RENDER_EXTERNAL_HOSTNAME].join(","),
+);
+const allowedOrigins = csv(process.env.MINIMED_ALLOWED_ORIGINS);
+// Read-only mode still allows computation that does not change shared research data.
+const readOnly = process.env.MINIMED_READ_ONLY === "1";
+const readOnlyAllowed = (route) =>
+  route === "/simulate" ||
+  route === "/evaluate" ||
+  /^\/scenarios\/[a-f0-9-]+\/replay$/.test(route);
+
+// Load an exported demo state into an empty store (see scripts/export-demo-state.mjs).
+async function seedDemoState(store, file) {
+  if ((await store.list("forecasts")).length) return false;
+  const { snapshot, documents } = JSON.parse(await readFile(file, "utf8"));
+  const dir = resolve(process.env.MINIMED_DATA_DIR || ".minimed");
+  await mkdir(dir, { recursive: true });
+  await writeFile(resolve(dir, "snapshot.json"), JSON.stringify(snapshot, null, 2));
+  for (const d of documents) await store.put(d.bucket, d.id, d.value);
+  return true;
+}
 
 export async function createApp({
   store: providedStore,
@@ -169,13 +193,17 @@ export async function createApp({
     };
     try {
       const host = req.headers.host || "";
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host))
+      if (
+        !/^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host) &&
+        !allowedHosts.has(host.toLowerCase())
+      )
         throw fail(403, "Local access only");
       if (
         req.headers.origin &&
         !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(
           req.headers.origin,
-        )
+        ) &&
+        !allowedOrigins.has(req.headers.origin.toLowerCase())
       )
         throw fail(403, "Cross-origin request rejected");
       const url = new URL(req.url, `http://${host}`),
@@ -210,6 +238,8 @@ export async function createApp({
       }
       const route = pathname.replace("/api/minimed", ""),
         method = req.method;
+      if (readOnly && method !== "GET" && !readOnlyAllowed(route))
+        throw fail(403, "This public demo is read-only. Run the app locally to edit or use AI extraction.");
       if (method === "GET" && route === "/ai/extractions")
         return json(200, await extractionService.list());
       if (method === "GET" && route === "/ai/extractions/export")
@@ -442,12 +472,17 @@ if (
   const hours = Number(process.env.MINIMED_REFRESH_HOURS ?? 6);
   if (!Number.isFinite(hours) || (hours !== 0 && (hours < 1 || hours > 168)))
     throw new Error("MINIMED_REFRESH_HOURS must be 0 or 1–168");
-  const { server, store } = await createApp({
+  const store = await createStore();
+  if (process.env.MINIMED_SEED_FILE && (await seedDemoState(store, process.env.MINIMED_SEED_FILE)))
+    console.log(`Seeded demo state from ${process.env.MINIMED_SEED_FILE}`);
+  const { server } = await createApp({
+    store,
     monitorIntervalMs: hours * 3600000,
   });
   const port = Number(process.env.PORT || 4100);
-  server.listen(port, "127.0.0.1", () =>
-    console.log(`MiniMed API: http://127.0.0.1:${port} · ${store.mode}`),
+  const listenHost = process.env.HOST || "127.0.0.1";
+  server.listen(port, listenHost, () =>
+    console.log(`MiniMed API: http://${listenHost}:${port} · ${store.mode}${readOnly ? " · read-only" : ""}`),
   );
   const shutdown = () =>
     server.close(() => store.close().then(() => process.exit(0)));

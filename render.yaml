@@ -1,0 +1,23 @@
+# Public read-only API + app for the Vercel front end (vercel.json proxies /api/minimed here).
+services:
+  - type: web
+    name: minimed-research-engine
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: MINIMED_READ_ONLY
+        value: "1"
+      - key: MINIMED_REFRESH_HOURS
+        value: "0"
+      - key: MINIMED_SEED_FILE
+        value: deploy/demo-state.json
+      - key: MINIMED_ALLOWED_HOSTS
+        value: minimed-research-engine.vercel.app
+      - key: MINIMED_ALLOWED_ORIGINS
+        value: https://minimed-research-engine.vercel.app
