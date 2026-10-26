@@ -29,7 +29,9 @@ function work(type, snapshot, input) {
       worker.terminate();
       reject(new Error("Simulation timed out"));
     }, 30000);
-    worker.once("message", (m) => {
+    // `node --watch` (npm run dev) also posts {"watch:import": [...]} from workers; wait for the real reply.
+    worker.on("message", (m) => {
+      if (!m || !("result" in m || "error" in m)) return;
       clearTimeout(timer);
       if (m.error) reject(new Error(m.error));
       else resolve(m.result);
